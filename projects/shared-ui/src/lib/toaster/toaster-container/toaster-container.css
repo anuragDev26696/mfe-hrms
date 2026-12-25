@@ -1,0 +1,15 @@
+.toast { animation: toast-enter 180ms ease-out; }
+.toast--default { background-color: var(--toast-bg, #323232); color: var(--toast-text-color, #fff); }
+.toast--success { background-color: var(--toast-bg, #166534); color: var(--toast-text-color, #fff); }
+.toast--warning { background-color: var(--toast-bg, #92400e); color: var(--toast-text-color, #fff); }
+.toast--error { background-color: var(--toast-bg, #991b1b); color: var(--toast-text-color, #fff); }
+.toast--info { background-color: var(--toast-bg, #1e40af); color: var(--toast-text-color, #fff); }
+
+@keyframes toast-enter {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
+}

@@ -1,0 +1,72 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "paths": {
+      "shared-api": ["./dist/shared-api"],
+      "shared-auth": ["./dist/shared-auth"],
+      "shared-icons": ["./dist/shared-icons"],
+      "shared-state": ["./dist/shared-state"],
+      "shared-ui": ["./dist/shared-ui"]
+    },
+    "target": "ES2022",
+    "module": "preserve"
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true
+  },
+  "files": [],
+  "references": [
+    {
+      "path": "./projects/hrms-portal/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/hrms-portal/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/employee/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/employee/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/shared-auth/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/shared-auth/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/shared-state/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/shared-state/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/shared-icons/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/shared-icons/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/shared-ui/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/shared-ui/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/shared-api/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/shared-api/tsconfig.spec.json"
+    }
+  ]
+}

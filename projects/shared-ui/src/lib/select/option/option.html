@@ -1,0 +1,17 @@
+
+<div class="flex min-h-10 w-full items-center gap-3 px-3 text-sm">
+  <ng-content />
+  <span class="ml-auto shrink-0">
+    @if (selected && !multiple) {
+      <svg lucideIcon="check" class="size-4 text-indigo-600 dark:text-indigo-400"></svg>
+    }
+
+    @if (multiple) {
+      <span class="flex size-4 items-center justify-center rounded border transition-colors" [class.border-indigo-600]="selected" [class.bg-indigo-600]="selected" [class.border-slate-300]="!selected" [class.dark:border-slate-600]="!selected">
+        @if (selected) {
+          <svg lucideIcon="check" class="size-3 text-white"></svg>
+        }
+      </span>
+    }
+  </span>
+</div>

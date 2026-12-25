@@ -1,0 +1,7 @@
+.field-prefix + .field-infix :is(input, textarea) {
+  padding-inline-start: 0 !important;
+}
+
+.field-infix:has(+ .field-suffix) :is(input, textarea) {
+  padding-inline-end: 0 !important;
+}

@@ -1,0 +1,18 @@
+/* .select-trigger {
+  min-height: 36px;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  outline: none;
+  background: transparent;
+  color: rgb(15 23 42);
+  font-size: 0.875rem;
+  cursor: pointer;
+
+  &:focus-visible {outline: none;}
+}
+.select-trigger.select-disabled { cursor: not-allowed; color: rgb(148 163 184); }
+.select-trigger.select-readonly {cursor: default;}
+:host-context(.dark) .select-trigger {color: rgb(226 232 240);}
+:host-context(.dark) .select-trigger.select-disabled {color: rgb(100 116 139);}
+:host-context(.dark) .select-trigger span.text-slate-400 {color: rgb(148 163 184);} */

@@ -1,0 +1,69 @@
+<div class="relative flex min-w-0 w-full items-center gap-2" cdkOverlayOrigin #origin="cdkOverlayOrigin">
+  <button #trigger type="button" [id]="id" class="flex min-h-9 min-w-0 flex-1 items-center justify-between gap-2 border-0 bg-transparent p-0 text-left text-sm text-slate-900 outline-none disabled:cursor-not-allowed disabled:text-slate-400 dark:text-slate-100 dark:disabled:text-slate-500" 
+  [class.text-slate-400]="empty" [class.dark:text-slate-500]="empty" [disabled]="disabled"
+  [attr.aria-expanded]="opened"
+  [attr.aria-haspopup]="'listbox'"
+  [attr.aria-controls]="opened ? id + '-panel' : null"
+  [attr.aria-activedescendant]="opened && !searchable && activeIndex >= 0 ? visibleOptions[activeIndex]?.id : null"
+  [attr.aria-required]="required"
+  [attr.aria-invalid]="errorState"
+  [attr.aria-disabled]="disabled || readonly"
+  role="combobox" (click)="toggle()" (keydown)="onKeydown($event)">
+    <span class="min-w-0 flex-1 truncate">
+      @if (empty) {
+        {{ placeholder }}
+      } @else if (selectValueTemplate) {
+        <ng-container [ngTemplateOutlet]="selectValueTemplate.template" [ngTemplateOutletContext]="{ $implicit: multiple ? selectedOptions : selectedOption, value: value }" />
+      } @else {
+        {{ displayValue }}
+      }
+    </span>
+
+    <!-- <lucide-icon name="chevron-down" class="size-4 shrink-0 text-slate-500 transition-transform" [class.rotate-180]="opened" /> -->
+    <svg class="size-4 shrink-0 text-slate-400 transition-transform" [class.rotate-180]="opened" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  </button>
+
+  @if (clearable && !empty && !disabled && !readonly) {
+    <button type="button" class="flex size-6 shrink-0 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Clear selection" (click)="clearSelection($event)">
+      <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="m18 6-12 12M6 6l12 12" />
+      </svg>
+    </button>
+  }
+</div>
+
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="origin"
+  [cdkConnectedOverlayOpen]="opened"
+  [cdkConnectedOverlayPositions]="positions"
+  [cdkConnectedOverlayWidth]="trigger?.offsetWidth"
+  [cdkConnectedOverlayHasBackdrop]="true"
+  cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+  (backdropClick)="onOverlayOutsideClick()"
+  (overlayOutsideClick)="onOverlayOutsideClick()"
+  (detach)="close()"
+>
+  <lib-select-panel
+    [id]="id + '-panel'"
+    [searchable]="searchable"
+    [loading]="loading"
+    [empty]="visibleOptions.length === 0"
+    [searchPlaceholder]="searchPlaceholder"
+    [emptyText]="emptyText"
+    [searchTerm]="searchTerm"
+    [style.max-height.px]="maxHeight"
+    [multiple]="multiple"
+    [canSelectAll]="visibleOptions.length > 0"
+    [activeOptionId]="activeIndex >= 0 ? visibleOptions[activeIndex]?.id ?? null : null"
+    [expanded]="opened"
+    (panelKeydown)="onKeydown($event)"
+    (selectAll)="selectAllOptions()"
+    (clearAll)="clearAllOptions()"
+    (searchTermChange)="onSearchChange($event)"
+  >
+    <ng-content />
+  </lib-select-panel>
+</ng-template>

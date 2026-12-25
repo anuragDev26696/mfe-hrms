@@ -1,0 +1,19 @@
+<main class="min-h-screen bg-gray-50 sm:flex sm:items-center">
+    <form class="w-full max-w-lg mx-auto p-4 sm:bg-white rounded-lg sm:border border-gray-200" novalidate [formGroup]="form">
+        <h1 class="mb-8 text-xl font-semibold">Login</h1>
+        <lib-form-field class="block mb-2">
+            <label formFieldLabel for="emailField">Email</label>
+            <input id="emailField" appInput type="email" formControlName="email" inputmode="email" />
+            <p formFieldError>{{form.get('email')?.hasError('required') ? 'Email is reuquired' : 'Enter a valid email'}}</p>
+        </lib-form-field>
+        <lib-form-field class="block mb-4">
+            <label formFieldLabel for="passwordField">Password</label>
+            <input id="passwordField" appInput [type]="isVisible() ? 'text' : 'password'" formControlName="password" />
+            <button formFieldSuffix appTooltip role="button" aria-label="Toggle password" (click)="isVisible.set(!isVisible())"><svg [lucideIcon]="icon()"></svg></button>
+            <p formFieldError>{{form.get('password')?.hasError('required') ? 'Password is required' : 'Enter a valid password'}}</p>
+        </lib-form-field>
+
+        <button class="w-full btn btn-primary" [disabled]="form.invalid || isRequested()" (click)="onSubmit()">Login</button>
+        <p class="text-end py-4"><a routerLink="/forgot-password">Forgot Password?</a></p>
+    </form>
+</main>

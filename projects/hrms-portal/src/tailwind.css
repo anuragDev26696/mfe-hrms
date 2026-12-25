@@ -1,0 +1,53 @@
+@import '@angular/cdk/overlay-prebuilt.css';
+@import "tailwindcss";
+/* @source "../../department/src"; */
+
+.btn {
+    @apply outline-0 rounded-md inline-flex items-center bg-(--btn-bg) text-(--btn-text) border-(--btn-bg) hover:bg-(--btn-hover-bg) hover:border-(--btn-hover-border-color) hover:text-(--btn-hover-text) not-disabled:cursor-pointer disabled:cursor-not-allowed select-none;
+}
+.btn:not(.btn-icon, .btn-text) {@apply border;}
+.btn-outline{
+    @apply border border-(--btn-border-color) bg-(--btn-outline-bg) text-(--btn-outline-text);
+}
+/* .btn:active {
+    background-color: var(--btn-focus-bg); border-color: var(--btn-focus-border-color); color: var(--btn-focus-text);
+} */
+.btn-primary {
+    --btn-bg: var(--color-indigo-500);
+    --btn-text: var(--color-white);
+    --btn-border-color: var(--color-indigo-500);
+    --btn-outline-bg: transparent;
+    --btn-outline-text: var(--color-indigo-500);
+    --btn-hover-bg: var(--color-indigo-600);
+    --btn-hover-border-color: var(--color-indigo-600);
+    --btn-focus-bg: var(--color-indigo-400);
+    --btn-focus-text: var(--color-white);
+    --btn-focus-border-color: var(--color-indigo-600);
+    --btn-hover-text: var(--color-white);
+}
+.btn-danger {
+    --btn-bg: var(--color-red-500);
+    --btn-text: var(--color-white);
+    --btn-border-color: var(--color-red-500);
+    --btn-outline-bg: transparent;
+    --btn-outline-text: var(--color-red-500);
+    --btn-hover-bg: var(--color-red-600);
+    --btn-hover-text: var(--color-white);
+    --btn-focus-bg: var(--color-red-400);
+    --btn-focus-border-color: var(--color-red-600);
+    --btn-focus-text: var(--color-white);
+    --btn-hover-text: var(--color-white);
+}
+.btn:not([class^=justify]) {justify-content: center;}
+.btn:not(.btn-sm) {@apply px-3 py-1;}
+.cdk-overlay-pane {
+  display: flex;
+  flex-direction: column;
+  background-color: transparent;
+}
+.cdk-dialog-container {
+  @apply w-full bg-white dark:bg-slate-900 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden text-slate-900 dark:text-slate-100 transition-all;
+}
+
+input:-internal-autofill-selected,
+:autofill {background-color: transparent;}

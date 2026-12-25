@@ -1,0 +1,25 @@
+
+<div class="fixed inset-0 z-2000 pointer-events-none overflow-hidden">
+  @for (group of groups(); track group.key) {
+    <section
+      class="absolute flex flex-col gap-3 p-1 w-[min(380px,calc(100vw-32px))] max-h-[calc(100vh-32px)] overflow-y-auto pointer-events-none"
+      [class.top-4]="group.verticalPosition === 'top'"
+      [class.bottom-4]="group.verticalPosition === 'bottom'"
+      [class.left-4]="group.horizontalPosition === 'start' || group.horizontalPosition === 'left'"
+      [class.right-4]="group.horizontalPosition === 'end' || group.horizontalPosition === 'right'"
+      [class.left-1/2]="group.horizontalPosition === 'center'"
+      [class.-translate-x-1/2]="group.horizontalPosition === 'center'"
+    >
+      @for (toast of group.toasts; track toast.id) {
+        <article [ngClass]="classesFor(toast)" [style.--toast-bg]="toast.backgroundColor ?? null" [style.--toast-text-color]="toast.foregroundColor ?? null" [attr.role]="toast.politeness === 'assertive' ? 'alert' : 'status'" [attr.aria-label]="toast.announcementMessage ?? toast.message" class="grid grid-cols-[24px_minmax(0,1fr)_24px] items-center gap-3 w-full min-h-14 p-3 rounded-lg shadow-lg pointer-events-auto">
+          <span class="flex items-center justify-center font-bold" aria-hidden="true">{{ iconFor(toast.type) }}</span>
+          <p class="text-sm leading-5 wrap-break-word">{{ toast.message }}</p>
+
+          @if (toast.dismissible) {
+            <button type="button" class="flex items-center justify-center size-6 rounded hover:bg-white/15 cursor-pointer text-xl" aria-label="Dismiss notification" (click)="dismiss(toast.id)">&times;</button>
+          }
+        </article>
+      }
+    </section>
+  }
+</div>
