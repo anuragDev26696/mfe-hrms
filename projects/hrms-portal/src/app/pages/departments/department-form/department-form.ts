@@ -4,11 +4,11 @@ import { DepartmentRequest } from 'shared-api';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Store } from '@ngxs/store';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ButtonDirective, FormFieldModule, SelectModule } from 'shared-ui';
+import { ButtonDirective, FormFieldModule, SelectModule, Switch } from 'shared-ui';
 import { LucideDynamicIcon } from '@lucide/angular';
 
 @Component({
-  imports: [ReactiveFormsModule, ButtonDirective, FormFieldModule, LucideDynamicIcon, SelectModule],
+  imports: [ReactiveFormsModule, ButtonDirective, FormFieldModule, LucideDynamicIcon, SelectModule, Switch],
   selector: 'app-department-form',
   styleUrl: './department-form.scss',
   templateUrl: './department-form.html',
@@ -23,7 +23,6 @@ export class DepartmentForm implements OnInit {
   readonly departments = this.store.selectSignal(DepartmentSelectors.departments);
   readonly isLoading = this.store.selectSignal(DepartmentSelectors.isLoading);
   readonly isSaving = this.store.selectSignal(DepartmentSelectors.isSaving);
-  readonly error = this.store.selectSignal(DepartmentSelectors.error);
 
   readonly departmentId = Number(this.route.snapshot.paramMap.get('id'));
   readonly isEditMode = Number.isInteger(this.departmentId) && this.departmentId > 0;

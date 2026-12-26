@@ -11,8 +11,10 @@ import { LucideDynamicIcon } from '@lucide/angular';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'block w-full cursor-pointer text-slate-700 outline-none transition-colors dark:text-slate-200',
+    '[class.hover:bg-slate-100]': '!disabled',
     '[class.bg-slate-100]': 'active && !disabled',
     '[class.dark:bg-slate-800]': 'active && !disabled',
+    '[class.dark:hover:bg-slate-800]': '!disabled',
     '[class.bg-indigo-50]': 'selected',
     '[class.text-indigo-700]': 'selected',
     '[class.dark:bg-indigo-950]': 'selected',

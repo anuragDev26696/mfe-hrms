@@ -1,0 +1,5 @@
+<ng-template #menuContent>
+  <div class="min-w-48 overflow-auto rounded-md bg-white py-1 shadow-lg ring-1 ring-black/5 dark:bg-slate-800" [id]="id" [ngClass]="panelClass" role="menu" tabindex="-1" (keydown)="onPanelKeydown($event)">
+    <ng-content />
+  </div>
+</ng-template>

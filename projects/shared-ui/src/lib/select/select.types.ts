@@ -1,5 +1,6 @@
 import { Option } from './option/option';
 
+export type SelectPanelWidth = 'trigger' | 'form-field';
 export type SelectValue = unknown;
 
 export type SelectCompareWith = (

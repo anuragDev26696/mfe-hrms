@@ -11,6 +11,7 @@ import { Option } from './option/option';
 import { OptionGroup } from './option-group/option-group';
 import { SelectPanel } from './select-panel/select-panel';
 import { SelectValueDirective } from './select-value.directive';
+import type { SelectPanelWidth } from './select.types';
 
 @Component({
   imports: [FormsModule, CdkOverlayOrigin, CdkConnectedOverlay, SelectPanel, NgTemplateOutlet ],
@@ -73,6 +74,7 @@ export class Select implements ControlValueAccessor, FormFieldControl<SelectValu
   @Input() compareWith: SelectCompareWith = (a, b) => a === b;
   @Input() displayWith: SelectDisplayWith = value => value == null ? '' : String(value);
   @Input({ transform: booleanAttribute })clearable = false;
+  @Input() panelWidth: SelectPanelWidth = 'form-field';
 
   @Input({ transform: booleanAttribute })
   set required(value: boolean) {
@@ -471,6 +473,19 @@ export class Select implements ControlValueAccessor, FormFieldControl<SelectValu
     this.filteredOptions.forEach(option => option.refresh());
     this.optionGroups?.forEach(group => group.refreshVisibility());
     this.emitStateChanges();
+  }
+
+  get overlayOrigin(): ElementRef<HTMLElement> {
+    if (this.panelWidth === 'trigger') {
+      return this.host;
+    }
+    const fieldInfix = this.host.nativeElement.closest('.field-infix');
+    const formFieldContainer = fieldInfix?.parentElement;
+    return formFieldContainer ? new ElementRef<HTMLElement>(formFieldContainer) : this.host;
+  }
+
+  get overlayWidth(): number {
+    return this.overlayOrigin.nativeElement.getBoundingClientRect().width;
   }
 
   open(): void {
