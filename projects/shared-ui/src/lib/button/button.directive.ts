@@ -14,6 +14,7 @@ const BASE_CLASSES = [
   'outline-none',
   'focus-visible:ring-2',
   'focus-visible:ring-offset-2',
+  'not-disabled:cursor-pointer',
   'disabled:pointer-events-none',
   'disabled:cursor-not-allowed',
   'disabled:opacity-50',

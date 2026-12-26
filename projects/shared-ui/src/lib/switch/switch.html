@@ -1,0 +1,17 @@
+<label class="flex gap-3" [ngClass]="[horizontalAlignmentClass, verticalAlignmentClass]" [class.flex-row-reverse]="labelPosition === 'before'" [class.cursor-pointer]="!isDisabled" [class.cursor-not-allowed]="isDisabled">
+  <!-- Native checkbox -->
+  <span class="relative inline-flex shrink-0">
+    <input type="checkbox" class="peer sr-only" [id]="id" [name]="name" [checked]="checked" [disabled]="isDisabled" [required]="required" [attr.aria-label]="ariaLabel || null" [attr.aria-describedby]="ariaDescribedby || null" (change)="onInputChange($event)" (blur)="onBlur()" />
+
+    <!-- Switch track -->
+    <span aria-hidden="true" class="block rounded-full bg-gray-300 transition-colors duration-200 dark:bg-gray-600 peer-focus:ring-4 peer-focus-visible:ring-4 peer-disabled:cursor-not-allowed peer-disabled:opacity-50" [ngClass]="[trackClass, colorClass]"></span>
+
+    <!-- Switch thumb -->
+    <span aria-hidden="true" class="pointer-events-none absolute top-1/2 -translate-y-1/2 rounded-full bg-white shadow transition-transform duration-200 peer-disabled:opacity-50" [ngClass]="thumbClass"></span>
+  </span>
+
+  <!-- Label -->
+  <span class="min-w-0 select-none" [class.flex-1]="labelFullWidth" [class.sr-only]="labelHidden">
+    <ng-content />
+  </span>
+</label>

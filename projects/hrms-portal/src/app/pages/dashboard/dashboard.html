@@ -1,1 +1,27 @@
-<p>dashboard works!</p>
+<p class="p-4">dashboard works!</p>
+<button class="m-4" appButton variant="tonal" color="primary" type="button" [libMenuTriggerFor]="mainMenu">Actions</button>
+
+<lib-menu #mainMenu="libMenu" xPosition="after" yPosition="below" [overlapTrigger]="false">
+  <button libMenuItem>View details</button>
+  <button libMenuItem color="primary">Edit</button>
+  <button libMenuItem [libMenuTriggerFor]="exportMenu">Export</button>
+  <lib-menu-divider />
+
+  <button libMenuItem color="danger">Delete</button>
+  <div class="p-3" libMenuContent>Custom content which does not close the menu.</div>
+  <div class="p-3" libMenuContent [closeOnClick]="true">Custom content which closes the menu when clicked.</div>
+</lib-menu>
+
+<lib-menu #exportMenu="libMenu">
+  <button libMenuItem>
+    Export as PDF
+  </button>
+
+  <button libMenuItem>
+    Export as Excel
+  </button>
+
+  <button libMenuItem>
+    Export as CSV
+  </button>
+</lib-menu>

@@ -8,3 +8,6 @@ export * from './lib/select';
 export * from './lib/toaster';
 export * from './lib/tooltip/tooltip';
 export * from './lib/tooltip/tooltip.config';
+export * from './lib/checkbox';
+export * from './lib/menu';
+export * from './lib/switch';
