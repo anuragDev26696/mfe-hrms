@@ -11,7 +11,7 @@ export const roleGuard: CanActivateFn = (route) => {
   if (!allowedRoles?.length) return false;
 
   const match = route.data['roleMatch'] as | 'any' | 'all' | undefined;
-  const hasRole = store.selectSnapshot(match === 'all' ? AuthSelectors.hasAllRoles : AuthSelectors.hasAnyRole);
+  const hasRole = store.selectSnapshot(match === 'all' ? AuthSelectors.hasAllRoles(allowedRoles) : AuthSelectors.hasAnyRole(allowedRoles));
 
-  return hasRole(allowedRoles) ? true : router.createUrlTree(['/unauthorized']);
+  return hasRole ? true : router.createUrlTree(['/unauthorized']);
 };

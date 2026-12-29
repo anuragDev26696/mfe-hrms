@@ -106,7 +106,6 @@ export class Select implements ControlValueAccessor, FormFieldControl<SelectValu
   @Output() searchChange = new EventEmitter<string>();
   @Output() openedChange = new EventEmitter<boolean>();
 
-  value: SelectValue = null;
 
   focused = false;
   opened = false;
@@ -117,6 +116,7 @@ export class Select implements ControlValueAccessor, FormFieldControl<SelectValu
   private onChange: (value: SelectValue) => void = () => {};
   private onTouched: () => void = () => {};
 
+  private _value: SelectValue = null;
   private focusTimer?: ReturnType<typeof setTimeout>;
   readonly positions: ConnectedPosition[] = [
     {
@@ -135,6 +135,19 @@ export class Select implements ControlValueAccessor, FormFieldControl<SelectValu
     },
   ];
 
+
+  @Input()
+  set value(value: SelectValue) {
+    this._value = this.multiple ? (Array.isArray(value) ? value : []) : value;
+    this.syncOptionLabelCache();
+    this.refreshOptions();
+    this.emitStateChanges();
+  }
+
+  get value(): SelectValue {
+    return this._value;
+  }
+
   constructor() {
     if (this.ngControl) {
       this.ngControl.valueAccessor = this;
@@ -148,10 +161,7 @@ export class Select implements ControlValueAccessor, FormFieldControl<SelectValu
     ).subscribe(value => {
       this.searchChange.emit(value);
     });
-    const control = this.ngControl?.control;
-    if (control) {
-      merge(control.valueChanges, control.statusChanges).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.emitStateChanges());
-    }
+    this.ngControl?.control?.events?.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.emitStateChanges());
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -173,7 +183,7 @@ export class Select implements ControlValueAccessor, FormFieldControl<SelectValu
   // ---------------------------------------------------------------------------
 
   get empty(): boolean {
-    return this.multiple ? !Array.isArray(this.value) || this.value.length === 0 : this.value === null || this.value === undefined;
+    return this.multiple ? !Array.isArray(this.value) || this.value.length === 0 : this._value === null || this._value === undefined;
   }
 
   get errorState(): boolean {
@@ -212,7 +222,7 @@ export class Select implements ControlValueAccessor, FormFieldControl<SelectValu
   // ---------------------------------------------------------------------------
 
   writeValue(value: SelectValue): void {
-    this.value = this.multiple ? Array.isArray(value) ? value : [] : value;
+    this._value = this.multiple ? Array.isArray(value) ? value : [] : value;
     this.syncOptionLabelCache();
     this.refreshOptions();
     this.emitStateChanges();
@@ -401,8 +411,7 @@ export class Select implements ControlValueAccessor, FormFieldControl<SelectValu
   }
 
   private updateValue(value: SelectValue): void {
-    const normalizedValue = this.multiple? Array.isArray(value) ? value : [] : value;
-    this.value = normalizedValue;
+    this._value = this.multiple? Array.isArray(value) ? value : [] : value;
     this.syncOptionLabelCache();
     this.onChange(this.value);
     this.selectionChange.emit(this.value);

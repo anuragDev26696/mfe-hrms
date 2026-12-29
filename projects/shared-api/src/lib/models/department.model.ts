@@ -1,5 +1,5 @@
 import { APIFilter } from "./api.model";
-import { Employee } from "./employee.model";
+import { EmployeeResponse } from "./employee.model";
 
 export interface Department extends DepartmentRequest {
   id: number;
@@ -20,7 +20,7 @@ export type DepartmentSearchDto = Partial<APIFilter & {
 export type EmployeeDepartment = {
     id: number;
     employeeId: number;
-    employee: Employee;
+    employee: EmployeeResponse;
     departmentId: number;
     department: Department;
     subDepartmentId: number|null;

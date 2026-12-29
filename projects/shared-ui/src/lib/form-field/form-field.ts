@@ -1,8 +1,9 @@
 import { NgClass } from '@angular/common';
-import { AfterContentInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ContentChild, DestroyRef, inject } from '@angular/core';
+import { AfterContentInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ContentChild, ContentChildren, DestroyRef, inject, QueryList } from '@angular/core';
 import { FORM_FIELD_CONTROL, FormFieldControl } from './form-field.model';
 import { FormFieldErrorDirective, FormFieldHintDirective, FormFieldLabelDirective, FormFieldPrefixDirective, FormFieldSuffixDirective } from './form-field.directives';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
+import { merge, startWith } from 'rxjs';
 
 @Component({
   imports: [NgClass],
@@ -24,11 +25,11 @@ export class FormField implements AfterContentInit {
   @ContentChild(FormFieldSuffixDirective)
   suffix?: FormFieldSuffixDirective;
 
-  @ContentChild(FormFieldHintDirective)
-  hint?: FormFieldHintDirective;
+  @ContentChildren(FormFieldHintDirective, { descendants: true })
+  hints!: QueryList<FormFieldHintDirective>;
 
-  @ContentChild(FormFieldErrorDirective)
-  error?: FormFieldErrorDirective;
+  @ContentChildren(FormFieldErrorDirective, { descendants: true })
+  errors!: QueryList<FormFieldErrorDirective>;
 
   private readonly destroyRef = inject(DestroyRef);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -41,11 +42,19 @@ export class FormField implements AfterContentInit {
     return !!this.suffix;
   }
 
+  get displayedMessages(): 'error' | 'hint' {
+    return this.errors?.length && this.control?.errorState ? 'error' : 'hint';
+  }
+
   ngAfterContentInit(): void {
     this.syncControlState();
 
     this.control?.stateChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.syncControlState();
+      this.cdr.markForCheck();
+    });
+
+    merge(this.hints.changes, this.errors.changes).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.cdr.markForCheck();
     });
   }
@@ -57,14 +66,6 @@ export class FormField implements AfterContentInit {
 
     this.label?.setControlId(this.control.id);
     this.label?.setRequired(this.control.required);
-
-    if (this.error) {
-      this.error.visible = this.control.errorState;
-    }
-
-    if (this.hint) {
-      this.hint.visible = !this.control.errorState;
-    }
   }
 
   focusControl(): void {

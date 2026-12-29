@@ -1,0 +1,166 @@
+<section class="space-y-6 p-4">
+  <header class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-gray-900 dark:text-white">Leave Balances</h1>
+      <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">View employee leave balances and generate annual allocations.</p>
+    </div>
+
+    @if (manageAccess()) {
+      <button appButton type="button" [loading]="isGenerating()" [disabled]="isGenerating() || isLoading()" (click)="generateAnnualBalances()">Generate Annual Balances</button>
+    }
+  </header>
+
+  @if (manageAccess()) {
+    <section class="flex flex-wrap items-end gap-3">
+        <lib-form-field>
+            <label formFieldLabel for="creditYear">Credit Year</label>
+            <input appInput id="creditYear" type="number" min="1900" max="2100" [ngModel]="creditYear()" (ngModelChange)="creditYear.set(+$event)" />
+        </lib-form-field>
+
+        <lib-form-field class="basis-35">
+            <label formFieldLabel for="creditMonth">Credit Month</label>
+            <lib-select id="creditMonth" [ngModel]="creditMonth()" (ngModelChange)="creditMonth.set(+$event)">
+                <lib-option [ngValue]="1">January</lib-option>
+                <lib-option [ngValue]="2">February</lib-option>
+                <lib-option [ngValue]="3">March</lib-option>
+                <lib-option [ngValue]="4">April</lib-option>
+                <lib-option [ngValue]="5">May</lib-option>
+                <lib-option [ngValue]="6">June</lib-option>
+                <lib-option [ngValue]="7">July</lib-option>
+                <lib-option [ngValue]="8">August</lib-option>
+                <lib-option [ngValue]="9">September</lib-option>
+                <lib-option [ngValue]="10">October</lib-option>
+                <lib-option [ngValue]="11">November</lib-option>
+                <lib-option [ngValue]="12">December</lib-option>
+            </lib-select>
+        </lib-form-field>
+
+        <button appButton type="button" [disabled]="isProcessingCredits()" [loading]="isProcessingCredits()" (click)="processYearlyCredits()">Process Yearly Credits</button>
+        <button appButton type="button" [disabled]="isProcessingCredits()" [loading]="isProcessingCredits()" (click)="processMonthlyCredits()">Process Monthly Credits</button>
+    </section>
+  }
+
+  <!-- Filters -->
+  <div class="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <lib-form-field>
+        <label for="employeeId" formFieldLabel>Employee ID</label>
+        <input appInput id="employeeId" type="number" min="1" [ngModel]="employeeId()" (ngModelChange)="onEmployeeIdChange($event)" placeholder="Enter employee ID" />
+      </lib-form-field>
+
+      <lib-form-field>
+        <label formFieldLabel for="leaveType">Leave Type</label>
+        <lib-select id="leaveType" [ngModel]="leaveTypeId()" (ngModelChange)="onLeaveTypeChange($event)">
+          <lib-option [value]="null">All leave types</lib-option>
+          @for (leaveType of leaveTypes() ?? []; track leaveType.id) {
+            <lib-option [value]="leaveType.id">{{ leaveType.name }} ({{ leaveType.code }})</lib-option>
+          }
+        </lib-select>
+      </lib-form-field>
+
+      <lib-form-field>
+        <label formFieldLabel for="year">Year</label>
+        <input appInput id="year" type="number" min="1900" max="2100" [ngModel]="year()" (ngModelChange)="onYearChange($event)" />
+      </lib-form-field>
+
+      <div class="flex items-end gap-2">
+        <button appButton type="button" (click)="applyFilters()" [disabled]="isLoading()">Search</button>
+        <button appButton type="button" variant="outlined" color="neutral" (click)="clearFilters()" [disabled]="isLoading()">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Balance table -->
+  <div class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-250 text-left text-sm">
+        <thead class="bg-gray-50 text-xs uppercase text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+          <tr>
+            <th class="px-4 py-3">Employee</th>
+            <th class="px-4 py-3">Leave Type</th>
+            <th class="px-4 py-3">Year</th>
+            <th class="px-4 py-3 text-right">Allocated</th>
+            <th class="px-4 py-3 text-right">Carried Forward</th>
+            <th class="px-4 py-3 text-right">Used</th>
+            <th class="px-4 py-3 text-right">Pending</th>
+            <th class="px-4 py-3 text-right">Available</th>
+          </tr>
+        </thead>
+
+        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+          @if (isLoading()) {
+            <tr>
+              <td colspan="8" class="px-4 py-10 text-center text-gray-500 dark:text-gray-400">
+                Loading leave balances...
+              </td>
+            </tr>
+          } @else if ((balances()?.items?.length ?? 0) === 0) {
+            <tr>
+              <td colspan="8" class="px-4 py-10 text-center text-gray-500 dark:text-gray-400">
+                No leave balances found.
+              </td>
+            </tr>
+          } @else {
+            @for (balance of balances()?.items ?? []; track balance.id) {
+              <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/60">
+                <td class="px-4 py-3">
+                  <p class="font-medium text-gray-900 dark:text-white">{{ balance.employeeName }}</p>
+                  <div class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                    {{ balance.employeeEmail }}
+                    <span class="mx-1">·</span>
+                    ID: {{ balance.employeeId }}
+                  </div>
+                </td>
+
+                <td class="px-4 py-3">
+                  <p class="font-medium text-gray-900 dark:text-white">{{ balance.leaveTypeName }}</p>
+                  <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{{ balance.leaveTypeCode }}</p>
+                </td>
+
+                <td class="px-4 py-3 text-gray-700 dark:text-gray-300">
+                  {{ balance.year }}
+                </td>
+
+                <td class="px-4 py-3 text-right tabular-nums">
+                  {{ balance.allocatedDays }}
+                </td>
+
+                <td class="px-4 py-3 text-right tabular-nums">
+                  {{ balance.carriedForwardDays }}
+                </td>
+
+                <td class="px-4 py-3 text-right tabular-nums">
+                  {{ balance.usedDays }}
+                </td>
+
+                <td class="px-4 py-3 text-right tabular-nums">
+                  {{ balance.pendingDays }}
+                </td>
+
+                <td class="px-4 py-3 text-right font-semibold tabular-nums text-gray-900 dark:text-white">
+                  {{ balance.availableDays }}
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (!isLoading() && (balances()?.totalPages ?? 0) > 0) {
+      <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 px-4 py-3 dark:border-gray-700">
+        <p class="text-sm text-gray-500 dark:text-gray-400">
+          Total records: {{ balances()?.totalRecords ?? 0 }}
+        </p>
+
+        <div class="flex items-center gap-1">
+          <button appButton appearance="button" variant="outlined" color="neutral" size="sm" [disabled]="(balances()?.pageNumber ?? 1) <= 1" (click)="search((balances()?.pageNumber ?? 1) - 1)">Previous</button>
+          @for (page of pageNumbers(); track page) {
+            <button appButton variant="outlined" color="neutral" size="sm" [disabled]="page === (balances()?.pageNumber ?? 1)" (click)="search(page)">{{ page }}</button>
+          }
+          <button appButton variant="outlined" color="neutral" size="sm" [disabled]="(balances()?.pageNumber ?? 1) >= (balances()?.totalPages ?? 0)" (click)="search((balances()?.pageNumber ?? 1) + 1)">Next</button>
+        </div>
+      </footer>
+    }
+  </div>
+</section>

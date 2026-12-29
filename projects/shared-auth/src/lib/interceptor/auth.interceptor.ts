@@ -7,6 +7,9 @@ import { API_BASE_URL } from '../tokens/api-base-url.token';
 import { TokenStorageService } from '../services/auth/token-storage.service';
 import { APIResponse } from 'shared-api';
 import { ToasterService } from 'shared-ui';
+import { Router } from '@angular/router';
+import { Store } from '@ngxs/store';
+import { AuthActions } from 'shared-state';
 
 interface RefreshResponse {
   accessToken: string;
@@ -17,6 +20,8 @@ let refreshInFlight$: Observable<string> | null = null;
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const tokenStorage = inject(TokenStorageService);
   const toaster = inject(ToasterService);
+  const store = inject(Store);
+  const router = inject(Router);
   const apiBaseUrl = inject(API_BASE_URL).replace(/\/+$/, '');
 
   const rawHttp = new HttpClient(inject(HttpBackend));
@@ -51,11 +56,14 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(authReq).pipe(
     catchError((error: unknown) => {
-      if(error instanceof HttpErrorResponse){
-        toaster.error(thisErrorMessage(error));
-      }
       if (!(error instanceof HttpErrorResponse) || !isApiRequest || isAuthEndpoint) {
+        if(error instanceof HttpErrorResponse){
+          toaster.error(thisErrorMessage(error));
+        }
         return throwError(() => error);
+      }
+      if(error.status !== 401){
+        toaster.error(thisErrorMessage(error));
       }
       if (error.status === 401) {
         if (!refreshInFlight$) {
@@ -93,6 +101,11 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
           }),
           catchError((refreshError: unknown) => {
             tokenStorage.clearAccessToken();
+            store.dispatch(new AuthActions.SessionExpired()).subscribe({
+              complete: () => {
+                void router.navigate(['/login']);
+              },
+            });
             toaster.error('Your session has expired. Please login again.');
             return throwError(() => refreshError);
           })

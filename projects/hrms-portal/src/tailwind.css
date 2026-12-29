@@ -1,6 +1,9 @@
 @import '@angular/cdk/overlay-prebuilt.css';
 @import "tailwindcss";
 /* @source "../../department/src"; */
+@theme {
+    --color-disabled: #1a1b1f;
+}
 
 .btn {
     @apply outline-0 rounded-md inline-flex items-center bg-(--btn-bg) text-(--btn-text) border-(--btn-bg) hover:bg-(--btn-hover-bg) hover:border-(--btn-hover-border-color) hover:text-(--btn-hover-text) not-disabled:cursor-pointer disabled:cursor-not-allowed select-none;
@@ -48,6 +51,3 @@
 .cdk-dialog-container {
   @apply w-full bg-white dark:bg-slate-900 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden text-slate-900 dark:text-slate-100 transition-all;
 }
-
-input:-internal-autofill-selected,
-:autofill {background-color: transparent;}

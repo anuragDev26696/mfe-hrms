@@ -1,0 +1,119 @@
+<section class="space-y-6 p-4">
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-semibold">Leave Application Details</h1>
+      <p class="mt-1 text-sm text-gray-500">View your leave application and approval history.</p>
+    </div>
+
+    <a appButton variant="outlined" color="neutral" routerLink="../">Back to My Leave</a>
+  </header>
+
+  @if (isLoading()) {
+    <lib-progress-bar mode="indeterminate" color="primary" class="block my-6" />
+  } @else if (application(); as item) {
+    <section class="rounded-lg border border-gray-200 p-5">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-lg font-semibold">Application Information</h2>
+
+        <span class="rounded-full px-3 py-1 text-sm font-medium"
+          [ngClass]="{
+            'bg-yellow-100 text-yellow-800': item.status === status.Pending,
+            'bg-green-100 text-green-800': item.status === status.Approved,
+            'bg-red-100 text-red-800': item.status === status.Rejected,
+            'bg-gray-100 text-gray-700': item.status === status.Cancelled
+          }"
+        >
+          {{ getStatusLabel(item.status) }}
+        </span>
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div>
+          <p class="text-sm text-gray-500">Leave Type</p>
+          <p class="mt-1 font-medium">{{ item.leaveTypeName }}</p>
+        </div>
+
+        <div>
+          <p class="text-sm text-gray-500">Leave Code</p>
+          <p class="mt-1 font-medium">{{ item.leaveTypeCode }}</p>
+        </div>
+
+        <div>
+          <p class="text-sm text-gray-500">Total Days</p>
+          <p class="mt-1 font-medium">{{ item.totalDays }}</p>
+        </div>
+
+        <div>
+          <p class="text-sm text-gray-500">Start Date</p>
+          <p class="mt-1 font-medium">{{ item.startDate | date }}</p>
+        </div>
+
+        <div>
+          <p class="text-sm text-gray-500">End Date</p>
+          <p class="mt-1 font-medium">{{ item.endDate | date }}</p>
+        </div>
+
+        <div>
+          <p class="text-sm text-gray-500">Applied At</p>
+          <p class="mt-1 font-medium">{{ item.appliedAt | date:'medium' }}</p>
+        </div>
+
+        <div>
+          <p class="text-sm text-gray-500">Half Day</p>
+          <p class="mt-1 font-medium">{{ item.isHalfDay ? 'Yes' : 'No' }}</p>
+        </div>
+
+        @if (item.isHalfDay && item.halfDayPeriod) {
+          <div>
+            <p class="text-sm text-gray-500">Half Day Period</p>
+            <p class="mt-1 font-medium">
+              {{ item.halfDayPeriod === 1 ? 'First Half' : 'Second Half' }}
+            </p>
+          </div>
+        }
+      </div>
+
+      <div class="mt-5 border-t border-gray-200 pt-4">
+        <p class="text-sm text-gray-500">Reason</p>
+        <p class="mt-1 whitespace-pre-wrap">{{ item.reason }}</p>
+      </div>
+    </section>
+
+    <!-- Approval History -->
+    <section class="rounded-lg border border-gray-200 p-5">
+      <h2 class="mb-5 text-lg font-semibold">Approval History</h2>
+
+      @if (item.approvalHistory.length) {
+        <div class="space-y-5">
+          @for (history of item.approvalHistory; track history.id) {
+            <div class="border-l-2 border-gray-200 pl-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="font-medium">
+                  {{ getActionLabel(history.action) }}
+                </p>
+
+                <span class="text-sm text-gray-500">
+                  {{ history.createdAt | date:'medium' }}
+                </span>
+              </div>
+
+              <p class="mt-1 text-sm text-gray-600">
+                By {{ history.actionByName }}
+              </p>
+
+              @if (history.remarks) {
+                <p class="mt-2 text-sm text-gray-700">
+                  {{ history.remarks }}
+                </p>
+              }
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="text-sm text-gray-500">No approval history available.</p>
+      }
+    </section>
+  } @else {
+    <div class="rounded-lg border p-6 text-center text-gray-500">Leave application not found.</div>
+  }
+</section>

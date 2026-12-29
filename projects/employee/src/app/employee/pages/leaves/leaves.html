@@ -1,0 +1,110 @@
+<section class="space-y-6 p-4">
+  <header>
+    <h1 class="text-2xl font-semibold">My Leave</h1>
+    <p class="mt-1 text-sm text-gray-500">Apply for leave and view your leave history.</p>
+    <a routerLink="balance" appButton color="neutral" variant="outlined">View Leave Balance</a>
+  </header>
+
+  <!-- Apply for Leave -->
+  <section class="rounded-lg border border-gray-200 p-5">
+    <h2 class="mb-5 text-lg font-semibold">Apply for Leave</h2>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
+      <lib-form-field>
+        <label for="leaveTypeId" formFieldLabel>Leave Type</label>
+
+        <lib-select id="leaveTypeId" formControlName="leaveTypeId">
+          <lib-option [value]="0">Select leave type</lib-option>
+          @for (leaveType of leaveTypes(); track leaveType.id) {
+            <lib-option [value]="leaveType.id">{{ leaveType.name }}</lib-option>
+          }
+        </lib-select>
+        <p formFieldError>Please select a leave type.</p>
+      </lib-form-field>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <lib-form-field>
+          <label for="startDate" formFieldLabel>Start Date</label>
+          <input appInput id="startDate" type="date" formControlName="startDate" />
+        </lib-form-field>
+
+        <lib-form-field>
+          <label for="endDate" formFieldLabel>End Date</label>
+          <input appInput id="endDate" type="date" formControlName="endDate" [min]="form.controls.startDate.value" />
+          @if (form.controls.endDate.hasError('invalidRange')) {
+            <p formFieldError>End date cannot be before start date.</p>
+          }
+        </lib-form-field>
+      </div>
+
+      <lib-checkbox class="block" [checked]="form.controls.isHalfDay.value" (checkedChange)="onHalfDayChange($event)">Apply for half day</lib-checkbox>
+
+      @if (form.controls.isHalfDay.value) {
+        <lib-form-field>
+          <label for="halfDayPeriod" formFieldLabel>Half Day Period</label>
+          <select id="halfDayPeriod" formControlName="halfDayPeriod">
+            <lib-option [value]="null">Select period</lib-option>
+            @for (period of halfDayPeriods; track period.value) {
+              <lib-option [value]="period.value">{{ period.label }}</lib-option>
+            }
+          </select>
+        </lib-form-field>
+      }
+
+      <lib-form-field>
+        <label for="reason" formFieldLabel>Reason</label>
+        <textarea appInput id="reason" rows="3" formControlName="reason" maxlength="1000" placeholder="Enter reason for leave"></textarea>
+      </lib-form-field>
+
+      <button type="submit" appButton color="primary" variant="filled" [disabled]="form.invalid || !form.dirty" [loading]="isSaving()" loaderText="Submitting...">Submit Application</button>
+    </form>
+  </section>
+
+  <!-- Leave History -->
+  <section class="rounded-lg border border-gray-200 p-5">
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="text-lg font-semibold">Leave History</h2>
+      <button appButton variant="outlined" color="primary" type="button" (click)="loadApplications()">Refresh</button>
+    </div>
+    <div class="overflow-x-auto">
+        @if (isLoading()) {
+            <lib-progress-bar mode="indeterminate" color="primary" class="block my-6" />
+        }
+      <table class="w-full text-left text-sm">
+        <thead>
+          <tr class="border-b bg-gray-50">
+            <th class="p-3">Leave Type</th>
+            <th class="p-3">Start Date</th>
+            <th class="p-3">End Date</th>
+            <th class="p-3">Days</th>
+            <th class="p-3">Status</th>
+            <th class="p-3">Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (application of applications()!.items; track application.id) {
+            <tr class="border-b">
+              <td class="p-3">{{ application.leaveTypeName }}</td>
+              <td class="p-3">{{ application.startDate | date }}</td>
+              <td class="p-3">{{ application.endDate | date }}</td>
+              <td class="p-3">{{ application.totalDays }}</td>
+              <td class="p-3">
+                {{ getStatusLabel(application.status) }}
+              </td>
+              <td class="p-3">
+                <a appButton variant="text" color="primary" size="sm" [routerLink]="[application.id]">View Details</a>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+                <td colspan="6" class="p-3 text-center text-gray-500">
+                    No leave applications found.
+                </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>

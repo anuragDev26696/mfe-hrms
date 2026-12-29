@@ -1,0 +1,84 @@
+<div class="space-y-6 p-4">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <button type="button" appButton color="neutral" variant="text" size="sm" (click)="back()">
+        <svg lucideIcon="arrow-left" class="size-4"></svg>
+        Back to Roles
+      </button>
+
+      <h1 class="mt-3 text-2xl font-semibold text-gray-900 dark:text-white">Manage Permissions</h1>
+      <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+        Configure permissions for
+        <span class="font-semibold text-gray-900 dark:text-white">
+          {{ role()?.name ?? 'Selected Role' }}
+        </span>
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" appButton color="neutral" variant="outlined" size="sm" [disabled]="isLoading() || isSaving()" (click)="loadPermissions()">
+        <svg lucideIcon="refresh-cw" class="size-4"></svg>
+        Refresh
+      </button>
+
+      <button type="button" appButton color="primary" size="sm" [loading]="isSaving()" [disabled]="isLoading() || isSaving()" (click)="save()">
+        <svg lucideIcon="save" class="size-4"></svg>
+        Save Permissions
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  @if (isLoading()) {
+    <div class="rounded-lg border border-gray-200 bg-white p-8 text-center dark:border-gray-700 dark:bg-slate-900">
+      <p class="text-sm text-gray-500 dark:text-gray-400">Loading permissions...</p>
+    </div>
+  } @else {
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-slate-900">
+      <div>
+        <p class="text-sm font-medium text-gray-900 dark:text-white">Selected Permissions</p>
+        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          {{ selectedPermissionIds().length }}
+          of {{ permissions()?.length ?? 0 }} permissions selected
+        </p>
+      </div>
+
+      <div class="flex gap-2">
+        <button type="button" appButton color="primary" variant="text" size="sm" (click)="selectAll()">Select All</button>
+        <button type="button" appButton color="neutral" variant="text" size="sm" (click)="clearAll()">Clear All</button>
+      </div>
+    </div>
+
+    <!-- Permission groups -->
+    @if (permissionGroups().length) {
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      @for (group of permissionGroups(); track group.resource) {
+        <section class="overflow-hidden rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-slate-900">
+            <div class="flex items-center justify-between gap-3 border-b border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-700 dark:bg-slate-800">
+                <lib-checkbox [checked]="isGroupChecked(group)" [indeterminate]="isGroupIndeterminate(group)" [disabled]="isSaving()" (checkedChange)="toggleGroup(group, $event)">
+                    <span class="font-semibold text-gray-900 dark:text-white">
+                    {{ group.resource }}
+                    </span>
+                </lib-checkbox>
+
+                <span class="shrink-0 text-xs text-gray-500 dark:text-gray-400">{{ selectedCount(group) }} / {{ group.permissions.length }}</span>
+            </div>
+
+          <div class="divide-y divide-gray-100 dark:divide-gray-800">
+            @for (permission of group.permissions; track permission.id) {
+                <lib-checkbox class="px-4 py-2.5 block" [checked]="selectedPermissionIds().includes(permission.id)" [disabled]="isSaving()" (checkedChange)="togglePermission(permission.id, $event)">{{ permission.action }}</lib-checkbox>
+            }
+          </div>
+        </section>
+      }
+    </div>
+    } @else {
+    <div class="rounded-lg border border-gray-200 bg-white p-8 text-center dark:border-gray-700 dark:bg-slate-900">
+        <p class="text-sm text-gray-500 dark:text-gray-400">
+        No permissions available.
+        </p>
+    </div>
+    }
+  }
+
+</div>

@@ -40,11 +40,11 @@
   </div>
 
   <!-- Error -->
-  @if (error()) {
+  <!-- @if (error()) {
     <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
       {{ error() }}
     </div>
-  }
+  } -->
 
   <!-- Table -->
   <div class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
@@ -59,6 +59,9 @@
         Refresh
       </button>
     </div>
+    @if(isLoading()){
+      <lib-progress-bar color="primary" mode="indeterminate" shape="pill" [showLabel]="true" label="Loading..." />
+    }
 
     <div class="overflow-x-auto">
       <table class="w-full min-w-175 text-left text-sm">
@@ -119,6 +122,14 @@
                       <button appButton color="primary" variant="text" size="sm" (click)="editDepartment(department.id)">
                         <svg lucideIcon="pencil" class="size-4"></svg>
                         Edit
+                      </button>
+                      <button type="button" appButton color="danger" variant="text" size="sm"
+                        [loading]="deletingDepartmentId() === department.id"
+                        [disabled]="deletingDepartmentId() !== null || restoringDepartmentId() !== null"
+                        (click)="deleteDepartment(department.id)"
+                      >
+                        <svg lucideIcon="trash" class="size-4"></svg>
+                        Delete
                       </button>
                     }
                   </div>

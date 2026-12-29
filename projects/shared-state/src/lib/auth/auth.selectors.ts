@@ -1,4 +1,4 @@
-import { Selector } from '@ngxs/store';
+import { createSelector, Selector } from '@ngxs/store';
 
 import { AuthState } from './auth.state';
 import { AuthStateModel } from './auth.state-model';
@@ -45,19 +45,20 @@ export class AuthSelectors {
     return state.resetTokenExpiresAt;
   }
 
-  @Selector([AuthState])
-  static hasPermission(state: AuthStateModel) {
-    return (permission: string): boolean => state.permissions.includes(permission);
+  // @Selector([AuthState])
+  // static hasAnyPermission(state: AuthStateModel): (permissions: string[]) => boolean {
+  //   return (permissions: string[]): boolean => permissions.some((permission) => state.permissions.includes(permission));
+  // }
+  static hasPermission(permission: string): (state: AuthStateModel) => boolean {
+    return createSelector([AuthState], (state: AuthStateModel): boolean => state.permissions?.includes(permission));
   }
 
-  @Selector([AuthState])
-  static hasAnyPermission(state: AuthStateModel) {
-    return (permissions: string[]): boolean => permissions.some((permission) => state.permissions.includes(permission));
+  static hasAnyPermission(permissions: string[]): (state: AuthStateModel) => boolean {
+    return createSelector([AuthState], (state: AuthStateModel): boolean => permissions.some((permission) => state.permissions?.includes(permission)));
   }
 
-  @Selector([AuthState])
-  static hasAllPermissions(state: AuthStateModel) {
-    return (permissions: string[]): boolean => permissions.every((permission) => state.permissions.includes(permission));
+  static hasAllPermissions(permissions: string[]): (state: AuthStateModel)  => boolean {
+    return createSelector([AuthState], (state: AuthStateModel): boolean => permissions.every((permission) => state.permissions?.includes(permission)));
   }
 
   @Selector([AuthState])
@@ -65,19 +66,16 @@ export class AuthSelectors {
     return state.user?.roles.map((role) => role.name) ?? [];
   }
 
-  @Selector([AuthState])
-  static hasRole(state: AuthStateModel) {
-    return (role: string): boolean => state.user?.roles.some((userRole) => userRole.name === role) ?? false;
+  static hasRole(role: string): (state: AuthStateModel) => boolean {
+    return createSelector([AuthState], (state: AuthStateModel): boolean => state.user?.roles.some((userRole) => userRole.name === role) ?? false);
   }
 
-  @Selector([AuthState])
-  static hasAnyRole(state: AuthStateModel) {
-    return (roles: string[]): boolean => roles.some((role) => state.user?.roles.some((userRole) => userRole.name === role));
+  static hasAnyRole(roles: string[]): (state: AuthStateModel) => boolean {
+    return createSelector([AuthState], (state: AuthStateModel): boolean => roles.some((role) => state.user?.roles.some((userRole) => userRole.name === role)));
   }
 
-  @Selector([AuthState])
-  static hasAllRoles(state: AuthStateModel) {
-    return (roles: string[]): boolean => roles.every((role) => state.user?.roles.some((userRole) => userRole.name === role));
+  static hasAllRoles(roles: string[]): (state: AuthStateModel) => boolean {
+    return createSelector([AuthState], (state: AuthStateModel): boolean => roles.every((role) => state.user?.roles.some((userRole) => userRole.name === role)));
   }
 
   @Selector([AuthState])

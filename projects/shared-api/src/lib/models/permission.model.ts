@@ -9,7 +9,6 @@ export interface Permission
     description: string;
     isBasic: boolean;
     isSystem: boolean;
-    rolePermissions: Array<RolePermission>;
 }
 
 export interface RolePermission
@@ -18,4 +17,8 @@ export interface RolePermission
     role: UserRoles;
     permissionId: number;
     permission: Permission;
+}
+
+export interface RolePermissionAssignmentRequest {
+  permissionIds: number[];
 }

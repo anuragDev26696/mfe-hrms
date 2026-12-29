@@ -1,11 +1,12 @@
-import { Directive, ElementRef, forwardRef, HostBinding, HostListener, inject, Input, OnDestroy, OnInit, Optional, Renderer2, Self } from '@angular/core';
+import { Directive, ElementRef, forwardRef, HostListener, inject, Input, OnDestroy, OnInit, Optional, Renderer2, Self } from '@angular/core';
 import { NgControl, Validators } from '@angular/forms';
 import { FORM_FIELD_CONTROL, FormFieldControl } from './form-field.model';
-import { EMPTY, merge, Subject, takeUntil } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 
 @Directive({
   selector: '[formFieldLabel]',
   standalone: true,
+  host: {class: 'text-sm'}
 })
 export class FormFieldLabelDirective {
   private requiredIndicator?: HTMLElement;
@@ -68,32 +69,16 @@ export class FormFieldSuffixDirective {}
 @Directive({
   selector: '[formFieldHint]',
   standalone: true,
+  host: {class: 'text-sm'}
 })
-export class FormFieldHintDirective {
-  visible = true;
-
-  @HostBinding('hidden')
-  get hidden(): boolean {
-    return !this.visible;
-  }
-}
+export class FormFieldHintDirective {}
 
 @Directive({
   selector: '[formFieldError]',
   standalone: true,
   host: {class: 'text-red-500 text-sm'}
 })
-export class FormFieldErrorDirective {
-  visible = false;
-
-  @HostBinding('hidden')
-  get hidden(): boolean {
-    return !this.visible;
-  }
-
-  @HostBinding('attr.role')
-  readonly role = 'alert';
-}
+export class FormFieldErrorDirective {}
 
 @Directive({
   selector: 'input[appInput], textarea[appInput]',
@@ -158,7 +143,7 @@ export class InputDirective implements FormFieldControl, OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    merge(this.ngControl?.valueChanges ?? EMPTY, this.ngControl?.statusChanges ?? EMPTY).pipe(takeUntil(this.destroy$)).subscribe(() => this.emitState());
+    this.ngControl?.control?.events.pipe(takeUntil(this.destroy$)).subscribe(() => this.emitState());
     this.emitState();
   }
 

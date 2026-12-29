@@ -1,0 +1,166 @@
+<form [formGroup]="form" (ngSubmit)="submit()" class="space-y-6">
+
+  <section class="space-y-4">
+    <h2 class="text-base font-semibold text-gray-900 dark:text-gray-100">Personal Information</h2>
+
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <lib-form-field>
+        <label formFieldLabel>Name</label>
+        <input type="text" appInput formControlName="name" placeholder="Enter employee name" />
+        <p formFieldError>{{form.controls.name.hasError('required') ? 'Name is required.' : 'Name must contain at least 2 characters.'}}</p>
+      </lib-form-field>
+
+      <lib-form-field>
+        <label formFieldLabel>Email</label>
+        <input appInput type="email" formControlName="email" placeholder="Enter email address" />
+        <p formFieldError>{{form.controls.email.hasError('required') ? 'Email is required.' : 'Enter a valid email address.'}}</p>
+      </lib-form-field>
+
+      <lib-form-field>
+        <label formFieldLabel>Mobile</label>
+        <input appInput type="tel" formControlName="mobile" placeholder="Enter mobile number" />
+        <p formFieldError>{{form.controls.mobile.hasError('required') ? 'Mobile number is required.': 'Enter a valid mobile number.'}}</p>
+      </lib-form-field>
+
+      <lib-form-field>
+        <label formFieldLabel>Gender</label>
+        <lib-select formControlName="gender" placeholder="Select gender">
+          <lib-option [value]="'Male'">Male</lib-option>
+          <lib-option [value]="'Female'">Female</lib-option>
+          <lib-option [value]="'Other'">Other</lib-option>
+        </lib-select>
+      </lib-form-field>
+
+      <lib-form-field>
+        <label formFieldLabel>Date of Birth</label>
+        <input appInput type="date" formControlName="dateOfBirth" />
+      </lib-form-field>
+
+      <lib-form-field>
+        <label formFieldLabel>Employee ID</label>
+        <input appInput formControlName="employeeId" placeholder="Enter employee ID" />
+      </lib-form-field>
+    </div>
+  </section>
+
+  <div class="border-t border-gray-200 dark:border-gray-700"></div>
+
+  <!-- Employment Information -->
+  <section class="space-y-4">
+    <h2 class="text-base font-semibold text-gray-900 dark:text-gray-100">Employment Information</h2>
+
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <lib-form-field>
+        <label formFieldLabel>Designation</label>
+        <input appInput type="text" formControlName="designation" placeholder="Enter designation" />
+      </lib-form-field>
+
+      <lib-form-field>
+        <label formFieldLabel>Joining Date</label>
+        <input appInput type="date" formControlName="joiningDate" />
+      </lib-form-field>
+
+      <lib-form-field>
+        <label formFieldLabel>Resignation Date</label>
+        <input appInput type="date" formControlName="resignationDate" />
+      </lib-form-field>
+    </div>
+    <lib-checkbox formControlName="isActive">Active employee</lib-checkbox>
+  </section>
+
+  <div class="border-t border-gray-200 dark:border-gray-700"></div>
+
+  <!-- Role Assignment -->
+  <section class="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <h2 class="text-base font-semibold text-gray-900 dark:text-gray-100 col-span-2">Role Assignment</h2>
+
+    <lib-form-field>
+      <label formFieldLabel>Roles</label>
+      <lib-select formControlName="roleIds" [multiple]="true" placeholder="Select roles" (selectionChange)="onRoleChange($event)">
+        @for (role of roles() ?? []; track role.id) {
+          <lib-option [value]="role.id">{{ role.name }}</lib-option>
+        }
+      </lib-select>
+    </lib-form-field>
+
+    <lib-form-field>
+      <label formFieldLabel>Primary Role</label>
+      <lib-select formControlName="primaryRoleId" placeholder="Select primary role">
+        @for (role of roles() ?? []; track role.id) {
+          @if (form.controls.roleIds.value.includes(role.id)) {
+            <lib-option [value]="role.id">{{ role.name }}</lib-option>
+          }
+        }
+      </lib-select>
+    </lib-form-field>
+  </section>
+
+  <div class="border-t border-gray-200 dark:border-gray-700"></div>
+
+  <!-- Department Assignment -->
+  <section class="space-y-4">
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="text-base font-semibold text-gray-900 dark:text-gray-100">Department Assignment</h2>
+      <button type="button" appButton variant="outlined" size="sm" (click)="addDepartment()">Add Department</button>
+    </div>
+
+    <div formArrayName="departments" class="space-y-4">
+      @for (departmentControl of departmentControls.controls; track $index) {
+        <fieldset [formGroupName]="$index" class="space-y-3 rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+          <legend class="px-2 text-sm font-medium text-gray-700 dark:text-gray-300">Department {{ $index + 1 }}</legend>
+
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <lib-form-field>
+              <label formFieldLabel>Department</label>
+              <lib-select formControlName="departmentId" placeholder="Select department" (selectionChange)="onDepartmentChange($index, $event)">
+                @for (department of topLevelDepartments(); track department.id) {
+                  <lib-option [value]="department.id">{{ department.name }}</lib-option>
+                }
+              </lib-select>
+            </lib-form-field>
+
+            @if (getSubDepartments(departmentControl.get('departmentId')?.value).length) {
+              <lib-form-field>
+                <label formFieldLabel>Subdepartment</label>
+                <lib-select formControlName="subDepartmentId" placeholder="Select subdepartment">
+                  <lib-option [value]="null">No subdepartment</lib-option>
+                  @for (
+                    subDepartment of getSubDepartments(departmentControl.get('departmentId')?.value);
+                    track subDepartment.id
+                  ) {
+                    <lib-option [value]="subDepartment.id">{{ subDepartment.name }}</lib-option>
+                  }
+                </lib-select>
+              </lib-form-field>
+            }
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+              <input type="radio" name="primaryDepartment" [checked]="departmentControl.get('isPrimary')?.value" (change)="setPrimaryDepartment($index)"/>
+              Primary department
+            </label>
+
+            @if (departmentControls.length > 1) {
+              <button type="button" appButton color="danger" variant="tonal" size="sm" (click)="removeDepartment($index)">Remove</button>
+            }
+          </div>
+        </fieldset>
+      }
+    </div>
+
+    @if (departmentControls.touched && departmentControls.hasError('exactlyOnePrimary')) {
+      <p class="text-sm text-red-600">Select exactly one primary department.</p>
+    }
+
+    @if (departmentControls.touched && departmentControls.hasError('required')) {
+      <p class="text-sm text-red-600">At least one department is required.</p>
+    }
+  </section>
+
+  <!-- Actions -->
+  <footer class="flex justify-end gap-3 border-t border-gray-200 pt-4 dark:border-gray-700">
+    <button type="button" appButton variant="outlined" color="secondary" (click)="cancel()">Cancel</button>
+    <button type="submit" appButton [loading]="saving()" [disabled]="form.invalid || saving()">Save Employee</button>
+  </footer>
+</form>

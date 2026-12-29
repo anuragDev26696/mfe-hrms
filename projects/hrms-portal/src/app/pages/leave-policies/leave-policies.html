@@ -1,0 +1,96 @@
+<section class="space-y-6 p-4">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-gray-900 dark:text-white">Leave Policies</h1>
+      <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Configure annual allocations and leave credit rules.</p>
+    </div>
+
+    @if (canManage()) {
+      <button appButton color="primary" (click)="createPolicy()">Add Leave Policy</button>
+    }
+  </div>
+
+
+  <div class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-slate-900">
+    @if (isLoading()) {
+        <lib-progress-bar mode="indeterminate" color="primary" class="block" />
+    } @else if (!leavePolicies() || !leavePolicies()?.length) {
+      <div class="p-8 text-center">
+        <p class="font-medium text-gray-900 dark:text-white">No leave policies found</p>
+        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Create a policy to configure leave allocation.</p>
+      </div>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-gray-50 text-xs uppercase text-gray-500 dark:bg-slate-800 dark:text-gray-400">
+            <tr>
+              <th scope="col" class="px-6 py-4">Leave Type</th>
+              <th scope="col" class="px-6 py-4">Year</th>
+              <th scope="col" class="px-6 py-4">Annual Allocation</th>
+              <th scope="col" class="px-6 py-4">Credit Frequency</th>
+              <th scope="col" class="px-6 py-4">Credit Timing</th>
+              <th scope="col" class="px-6 py-4">Carry Forward</th>
+              <th scope="col" class="px-6 py-4">Status</th>
+              @if (canManage()) {
+                <th scope="col" class="px-6 py-4 text-right">Actions</th>
+              }
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+            @for (policy of leavePolicies(); track policy.id) {
+              <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/60">
+                <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                  {{ policy.leaveTypeName }}
+                </td>
+
+                <td class="px-6 py-4 text-gray-600 dark:text-gray-300">
+                  {{ policy.year }}
+                </td>
+
+                <td class="px-6 py-4 text-gray-600 dark:text-gray-300">
+                  {{ policy.annualAllocation }} days
+                </td>
+
+                <td class="px-6 py-4 text-gray-600 dark:text-gray-300">
+                  {{ policy.creditFrequency === 1 ? 'Yearly' : 'Monthly' }}
+                </td>
+
+                <td class="px-6 py-4 text-gray-600 dark:text-gray-300">
+                  {{ policy.creditTiming === 1 ? 'Beginning' : 'End' }}
+                </td>
+
+                <td class="px-6 py-4 text-gray-600 dark:text-gray-300">
+                  @if (policy.allowCarryForward) {
+                    Yes ({{ policy.maxCarryForwardDays }} days)
+                  } @else {
+                    No
+                  }
+                </td>
+
+                <td class="px-6 py-4">
+                  <span class="rounded-full px-2.5 py-1 text-xs font-medium"
+                    [class]="policy.isActive
+                      ? 'bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300'
+                      : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'"
+                  >
+                    {{ policy.isActive ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+
+                @if (canManage()) {
+                  <td class="px-6 py-4">
+                    <div class="flex justify-end gap-1">
+                        <button appButton variant="tonal" appearance="icon" size="sm" [disabled]="isSaving()" (click)="editPolicy(policy.id)" aria-label="Update Policy"><svg lucideIcon="pencil" class="size-4"></svg></button>
+                        <button appButton variant="tonal" appearance="icon" color="danger" size="sm" [loading]="isSaving()" [disabled]="isSaving()" (click)="deletePolicy(policy.id, policy.leaveTypeName, policy.year)" aria-label="Delete Policy"><svg lucideIcon="trash" class="size-4"></svg></button>
+                    </div>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>

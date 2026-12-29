@@ -3,12 +3,13 @@ import { Router } from '@angular/router';
 import { Store } from '@ngxs/store';
 import { DepartmentActions, DepartmentSelectors } from 'shared-state';
 import { Department, DepartmentSearchDto, PagedData } from 'shared-api';
-import { ButtonDirective, FormFieldModule, SelectModule } from 'shared-ui';
+import { ButtonDirective, FormFieldModule, ProgressBar, SelectModule, ToasterService } from 'shared-ui';
 import { FormsModule } from '@angular/forms';
 import { LucideDynamicIcon } from '@lucide/angular';
+import { finalize } from 'rxjs';
 
 @Component({
-  imports: [FormsModule, FormFieldModule, LucideDynamicIcon, SelectModule, ButtonDirective],
+  imports: [FormsModule, FormFieldModule, LucideDynamicIcon, SelectModule, ButtonDirective, ProgressBar],
   selector: 'app-departments-page',
   styleUrl: './departments-page.scss',
   templateUrl: './departments-page.html',
@@ -16,12 +17,14 @@ import { LucideDynamicIcon } from '@lucide/angular';
 export class DepartmentsPage implements OnInit {
   private readonly store = inject(Store);
   private readonly router = inject(Router);
+  private readonly toaster = inject(ToasterService);
 
   readonly departments = this.store.selectSignal<PagedData<Department> | null>(DepartmentSelectors.departments);
   readonly isLoading = this.store.selectSignal(DepartmentSelectors.isLoading);
   readonly restoringDepartmentId = this.store.selectSignal(DepartmentSelectors.restoringDepartmentId);
   readonly error = this.store.selectSignal(DepartmentSelectors.error);
 
+  readonly deletingDepartmentId = signal<number | null>(null);
   readonly keyword = signal('');
   readonly isActive = signal<string>('all');
   readonly isDeleted = signal(false);
@@ -76,11 +79,28 @@ export class DepartmentsPage implements OnInit {
     this.router.navigate(['/departments', id, 'edit']);
   }
 
+  deleteDepartment(id: number): void {
+    if (!confirm('Are you sure you want to delete this department?')) {
+      return;
+    }
+    this.deletingDepartmentId.set(id);
+    this.store.dispatch(new DepartmentActions.Delete(id)).pipe(
+      finalize(() => this.deletingDepartmentId.set(null))
+    ).subscribe({
+      next: () => {
+        this.toaster.success('Department deleted successfully.');
+      },
+    });
+  }
+
   restoreDepartment(id: number): void {
     if (!confirm('Are you sure you want to restore this department?')) {
       return;
     }
-
-    this.store.dispatch(new DepartmentActions.Restore(id)).subscribe();
+    this.store.dispatch(new DepartmentActions.Restore(id)).subscribe({
+      next: () => {
+        this.toaster.success('Department restored successfully.');
+      },
+    });
   }
 }

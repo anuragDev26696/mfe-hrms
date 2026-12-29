@@ -54,4 +54,8 @@ export namespace AuthActions {
   export class ClearSessions {
     static readonly type = '[Auth] Clear Sessions';
   }
+
+  export class SessionExpired {
+    static readonly type = '[Auth] Session Expired';
+  }
 }

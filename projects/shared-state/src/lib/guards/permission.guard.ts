@@ -13,7 +13,7 @@ export const permissionGuard: CanActivateFn = (route) => {
 
   if (!requiredPermissions?.length) return false;
 
-  const hasPermission = store.selectSnapshot(match === 'all' ? AuthSelectors.hasAllPermissions : AuthSelectors.hasAnyPermission);
+  const hasPermission = store.selectSnapshot(match === 'all' ? AuthSelectors.hasAllPermissions(requiredPermissions) : AuthSelectors.hasAnyPermission(requiredPermissions));
 
-  return hasPermission(requiredPermissions) ? true : router.createUrlTree(['/unauthorized']);
+  return hasPermission ? true : router.createUrlTree(['/unauthorized']);
 };
