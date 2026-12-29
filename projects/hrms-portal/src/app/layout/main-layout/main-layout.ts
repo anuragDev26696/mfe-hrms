@@ -4,6 +4,7 @@ import { BreakpointObserver } from '@angular/cdk/layout'
 import { Store } from '@ngxs/store';
 import { AuthActions, AuthSelectors } from 'shared-state';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { UserPermissions } from 'shared-api';
 
 interface NavItem {
   id: string;
@@ -38,39 +39,20 @@ export class MainLayout {
   readonly isSmallScreen = computed(() => this.isTablet() || this.isMobile());
   readonly isIconOnly = computed(() => this.isTablet() || this.desktopCollapsed());
 
+  private item = (id: string, label: string, icon: string, route: string, permission?: string) => ({id, icon, label, route, permission});
   readonly menuItems: NavItem[] = [
-    {
-      id: 'dashboard',
-      label: 'Dashboard',
-      icon: 'house',
-      route: '/',
-    },
-    {
-      id: 'employees',
-      label: 'Employees',
-      icon: 'users',
-      permission: 'Employee.Search',
-      route: '/employee',
-    },
-    {
-      id: 'departments',
-      label: 'Departments',
-      icon: 'users',
-      permission: 'Department.View',
-      route: '/departments',
-    },
+    this.item('dashboard', 'Dashboard', 'layout-dashboard',' /'),
+    this.item('employees', 'Employees', 'users','/employees', UserPermissions.EmployeeView),
+    this.item('departments', 'Departments', 'building-2', '/departments', UserPermissions.DepartmentView),
     {
       id: 'administration',
       label: 'Administration',
       icon: 'settings',
       children: [
-        {
-          id: 'roles',
-          label: 'Roles',
-          icon: 'shield-check',
-          route: '/roles',
-          permission: 'Role.View',
-        },
+        this.item('roles', 'Roles & Permissions', 'shield-check', '/roles', UserPermissions.RoleView),
+        this.item('leave-types', 'Leave Types', 'calendar-days', '/leave-types'),
+        this.item('leave-policies', 'Leave Policies', 'calendar-cog', '/leave-policies', UserPermissions.LeavePolicyManage),
+        this.item('leave-balances', 'Leave Balances', 'wallet', '/leave-balances', UserPermissions.LeaveBalanceManage),
       ],
     },
   ];

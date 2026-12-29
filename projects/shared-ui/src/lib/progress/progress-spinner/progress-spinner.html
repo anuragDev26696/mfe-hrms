@@ -1,0 +1,35 @@
+<div role="progressbar" aria-label="Loading"
+    [attr.aria-valuemin]="0"
+    [attr.aria-valuemax]="100"
+    [attr.aria-valuenow]="mode() === 'determinate' ? clampedValue() : null"
+    class="relative inline-flex items-center justify-center"
+    [style.width.px]="diameter()"
+    [style.height.px]="diameter()"
+>
+    <svg class="h-full w-full" [class.animate-spinner-rotate]="mode() === 'indeterminate'" viewBox="0 0 100 100" fill="none"
+    [class.-rotate-90]="mode() === 'determinate'">
+    <!-- Background track circle -->
+    @if (showTrack()) {
+        <circle cx="50" cy="50"
+        [attr.r]="radius()"
+        [attr.stroke-width]="scaledStrokeWidth()"
+        [class]="colorClasses().trackStroke"
+        />
+    }
+
+    <!-- Active progress circle -->
+    <circle cx="50" cy="50"
+        [attr.r]="radius()"
+        [attr.stroke-width]="scaledStrokeWidth()"
+        [attr.stroke-linecap]="strokeLinecap()"
+        [class]="indicatorStrokeClasses()"
+        [attr.stroke-dasharray]="mode() === 'determinate' ? circumference() : null"
+        [attr.stroke-dashoffset]="mode() === 'determinate' ? dashOffset() : null"
+    />
+    </svg>
+
+    <!-- Optional center percentage label -->
+    @if (showValue() && mode() === 'determinate') {
+    <span class="absolute text-xs font-semibold tabular-nums" [class]="colorClasses().text">{{ clampedValue() }}%</span>
+    }
+</div>

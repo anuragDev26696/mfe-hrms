@@ -1,4 +1,3 @@
-
 import { inject, Service } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -23,6 +22,10 @@ export class DepartmentService {
 
   update(id: number, request: DepartmentRequest): Observable<APIResponse<Department>> {
     return this.http.put<APIResponse<Department>>(`${this.endpoint}/${id}`, request);
+  }
+
+  delete(id: number): Observable<APIResponse<boolean>> {
+    return this.http.delete<APIResponse<boolean>>(`${this.endpoint}/${id}`);
   }
 
   restore(id: number): Observable<APIResponse<boolean>> {

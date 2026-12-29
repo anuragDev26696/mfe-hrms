@@ -1,0 +1,13 @@
+.peer:disabled:checked ~ .checkbox-indicator {
+  border-color: transparent;
+  background-color: color-mix(in srgb, #1a1b1f 38%, transparent);
+}
+
+.peer:disabled:indeterminate ~ .checkbox-indicator {
+  border-color: transparent;
+  background-color: color-mix(in srgb, #1a1b1f 38%, transparent);
+}
+
+.peer:disabled ~ .checkbox-label {
+  color: color-mix(in srgb, #1a1b1f 38%, transparent);
+}

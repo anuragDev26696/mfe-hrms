@@ -159,6 +159,23 @@ export class DepartmentState {
     );
   }
 
+  @Action(DepartmentActions.Delete)
+  delete(ctx: StateContext<DepartmentStateModel>, action: DepartmentActions.Delete) {
+    ctx.patchState({ isSaving: true, error: null });
+
+    return this.departmentService.delete(action.id).pipe(
+      tap((response) => {
+        this.ensureSuccess(response);
+      }),
+      switchMap(() => this.refreshDepartments(ctx)),
+      catchError((error: unknown) => {
+        ctx.patchState({ error: this.getErrorMessage(error) });
+        return throwError(() => error);
+      }),
+      finalize(() => ctx.patchState({ isSaving: false })),
+    );
+  }
+
   @Action(DepartmentActions.Restore)
   restore(ctx: StateContext<DepartmentStateModel>, { id }: DepartmentActions.Restore) {
     ctx.patchState({

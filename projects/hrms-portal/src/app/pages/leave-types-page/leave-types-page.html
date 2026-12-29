@@ -1,0 +1,90 @@
+<section class="space-y-6 p-4">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-gray-900 dark:text-white">Leave Types</h1>
+      <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Manage the leave types available in your organization.</p>
+    </div>
+
+    @if (canCreate()) {
+      <button appButton color="primary" (click)="createLeaveType()">Add Leave Type</button>
+    }
+  </div>
+
+  <div class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-slate-900">
+    @if (isLoading() && !leaveTypes()) {
+      <div class="p-8 text-center text-sm text-gray-500 dark:text-gray-400">
+        Loading leave types...
+      </div>
+    } @else if (!leaveTypes()?.length) {
+      <div class="p-8 text-center">
+        <p class="font-medium text-gray-900 dark:text-white">
+          No leave types found
+        </p>
+        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          Create a leave type to get started.
+        </p>
+      </div>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-gray-50 text-xs uppercase text-gray-500 dark:bg-slate-800 dark:text-gray-400">
+            <tr>
+              <th scope="col" class="px-6 py-4">Name</th>
+              <th scope="col" class="px-6 py-4">Code</th>
+              <th scope="col" class="px-6 py-4">Paid</th>
+              <th scope="col" class="px-6 py-4">Status</th>
+              @if (canUpdate() || canDelete()) {
+                <th scope="col" class="px-6 py-4 text-right">Actions</th>
+              }
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+            @for (leaveType of leaveTypes(); track leaveType.id) {
+              <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/60">
+                <td class="px-6 py-4">
+                  <div class="font-medium text-gray-900 dark:text-white">{{ leaveType.name }}</div>
+                  @if (leaveType.description) {
+                    <p class="mt-1 max-w-md truncate text-gray-500 dark:text-gray-400">{{ leaveType.description }}</p>
+                  }
+                </td>
+
+                <td class="px-6 py-4 font-mono text-gray-600 dark:text-gray-300">
+                  {{ leaveType.code }}
+                </td>
+
+                <td class="px-6 py-4">
+                  {{ leaveType.isPaid ? 'Yes' : 'No' }}
+                </td>
+
+                <td class="px-6 py-4">
+                  <span class="rounded-full px-2.5 py-1 text-xs font-medium"
+                    [class]="leaveType.isActive
+                      ? 'bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300'
+                      : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'"
+                  >
+                    {{ leaveType.isActive ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+
+                @if (canUpdate() || canDelete()) {
+                  <td class="px-6 py-4">
+                    <div class="flex justify-end gap-2">
+                      @if (canUpdate()) {
+                        <button appButton variant="outlined" size="sm" [disabled]="isSaving()" (click)="editLeaveType(leaveType)">Edit</button>
+                      }
+
+                      @if (canDelete()) {
+                        <button appButton color="danger" variant="outlined" size="sm" [loading]="isSaving()" [disabled]="isSaving()" (click)="deleteLeaveType(leaveType)">Delete</button>
+                      }
+                    </div>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>

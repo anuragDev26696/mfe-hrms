@@ -2,7 +2,7 @@ import { NgModule, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { AppRoutingModule } from './app-routing-module';
 import { provideStore } from '@ngxs/store';
-import { AuthState, DepartmentState } from 'shared-state';
+import { AuthState, DepartmentState, EmployeeState, LeaveBalanceState, LeaveCreditState, LeavePolicyState, LeaveState, LeaveTypeState, RoleState } from 'shared-state';
 import { authInterceptor, API_BASE_URL } from 'shared-auth';
 import { TooltipDirective } from 'shared-ui';
 import { App } from './app';
@@ -17,7 +17,7 @@ import { LucideDynamicIcon } from '@lucide/angular';
   imports: [BrowserModule, AppRoutingModule, TooltipDirective, LucideDynamicIcon],
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideStore([AuthState, DepartmentState]),
+    provideStore([AuthState, DepartmentState, EmployeeState, RoleState, LeaveTypeState, LeavePolicyState, LeaveBalanceState, LeaveCreditState, LeaveState]),
     provideSharedIcons(),
     provideHttpClient(withInterceptors([authInterceptor])),
     {

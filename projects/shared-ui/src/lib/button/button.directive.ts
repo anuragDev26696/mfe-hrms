@@ -1,115 +1,20 @@
-import { booleanAttribute, Directive, ElementRef, HostBinding, Input, OnChanges, Renderer2, SimpleChanges } from '@angular/core';
-import { ButtonAppearance, ButtonColor, ButtonSize, ButtonVariant } from './button.types';
-
-const BASE_CLASSES = [
-  'inline-flex',
-  'items-center',
-  'justify-center',
-  'gap-2',
-  'font-medium',
-  'whitespace-nowrap',
-  'rounded-lg',
-  'transition-all',
-  'duration-200',
-  'outline-none',
-  'focus-visible:ring-2',
-  'focus-visible:ring-offset-2',
-  'not-disabled:cursor-pointer',
-  'disabled:pointer-events-none',
-  'disabled:cursor-not-allowed',
-  'disabled:opacity-50',
-  'select-none',
-];
-const DISABLED_CLASSES: Record<ButtonVariant, string[]> = {
-  filled: ['disabled:bg-gray-200', 'disabled:text-gray-400', 'disabled:border-transparent', 'disabled:shadow-none', 'disabled:hover:bg-gray-200'],
-  tonal: ['disabled:bg-gray-100', 'disabled:text-gray-400', 'disabled:border-transparent', 'disabled:shadow-none', 'disabled:hover:bg-gray-100'],
-  elevated: ['disabled:bg-gray-100', 'disabled:text-gray-400', 'disabled:border-transparent', 'disabled:shadow-none', 'disabled:hover:bg-gray-100'],
-  outlined: ['disabled:bg-transparent', 'disabled:text-gray-400', 'disabled:border', 'disabled:border-gray-300', 'disabled:shadow-none', 'disabled:hover:bg-transparent'],
-  text: ['disabled:bg-transparent', 'disabled:text-gray-400', 'disabled:border-transparent', 'disabled:shadow-none', 'disabled:hover:bg-transparent'],
-};
-
-const SIZE_CLASSES: Record<ButtonSize, string[]> = {
-  xs: ['min-h-7', 'px-2.5', 'text-xs'],
-  sm: ['min-h-8', 'px-3', 'text-sm'],
-  md: ['min-h-10', 'px-4', 'text-sm'],
-  lg: ['min-h-12', 'px-5', 'text-base'],
-};
-
-const ICON_SIZE_CLASSES: Record<ButtonSize, string[]> = {
-  xs: ['size-7'],
-  sm: ['size-8'],
-  md: ['size-10'],
-  lg: ['size-12'],
-};
-
-const COLOR_CLASSES: Record<ButtonColor, Record<ButtonVariant, string[]>> = {
-  primary: {
-    filled: ['bg-indigo-600', 'text-white', 'hover:bg-indigo-700', 'focus-visible:ring-indigo-500'],
-    tonal: ['bg-indigo-100', 'text-indigo-800', 'hover:bg-indigo-200', 'focus-visible:ring-indigo-500'],
-    outlined: ['border', 'border-indigo-600', 'bg-transparent', 'text-indigo-700', 'hover:bg-indigo-50', 'focus-visible:ring-indigo-500'],
-    text: ['bg-transparent', 'text-indigo-700', 'hover:bg-indigo-50', 'focus-visible:ring-indigo-500'],
-    elevated: ['bg-white', 'text-indigo-700', 'shadow-sm', 'hover:bg-indigo-50', 'hover:shadow-md', 'focus-visible:ring-indigo-500'],
-  },
-  secondary: {
-    filled: ['bg-slate-600', 'text-white', 'hover:bg-slate-700', 'focus-visible:ring-slate-500'],
-    tonal: ['bg-slate-100', 'text-slate-800', 'hover:bg-slate-200', 'focus-visible:ring-slate-500'],
-    outlined: ['border', 'border-slate-400', 'text-slate-700', 'hover:bg-slate-50', 'focus-visible:ring-slate-500'],
-    text: ['text-slate-700', 'hover:bg-slate-100', 'focus-visible:ring-slate-500'],
-    elevated: ['bg-white', 'text-slate-700', 'shadow-sm', 'hover:bg-slate-50', 'hover:shadow-md', 'focus-visible:ring-slate-500'],
-  },
-  success: {
-    filled: ['bg-green-600', 'text-white', 'hover:bg-green-700', 'focus-visible:ring-green-500'],
-    tonal: ['bg-green-100', 'text-green-800', 'hover:bg-green-200', 'focus-visible:ring-green-500'],
-    outlined: ['border', 'border-green-600', 'text-green-700', 'hover:bg-green-50', 'focus-visible:ring-green-500'],
-    text: ['text-green-700', 'hover:bg-green-50', 'focus-visible:ring-green-500'],
-    elevated: ['bg-white', 'text-green-700', 'shadow-sm', 'hover:bg-green-50', 'hover:shadow-md', 'focus-visible:ring-green-500'],
-  },
-  danger: {
-    filled: ['bg-red-600', 'text-white', 'hover:bg-red-700', 'focus-visible:ring-red-500'],
-    tonal: ['bg-red-100', 'text-red-800', 'hover:bg-red-200', 'focus-visible:ring-red-500'],
-    outlined: ['border', 'border-red-600', 'text-red-700', 'hover:bg-red-50', 'focus-visible:ring-red-500'],
-    text: ['text-red-700', 'hover:bg-red-50', 'focus-visible:ring-red-500'],
-    elevated: ['bg-white', 'text-red-700', 'shadow-sm', 'hover:bg-red-50', 'hover:shadow-md', 'focus-visible:ring-red-500'],
-  },
-  warning: {
-    filled: ['bg-amber-500', 'text-white', 'hover:bg-amber-600', 'focus-visible:ring-amber-500'],
-    tonal: ['bg-amber-100', 'text-amber-900', 'hover:bg-amber-200', 'focus-visible:ring-amber-500'],
-    outlined: ['border', 'border-amber-500', 'text-amber-700', 'hover:bg-amber-50', 'focus-visible:ring-amber-500'],
-    text: ['text-amber-700', 'hover:bg-amber-50', 'focus-visible:ring-amber-500'],
-    elevated: ['bg-white', 'text-amber-700', 'shadow-sm', 'hover:bg-amber-50', 'hover:shadow-md', 'focus-visible:ring-amber-500'],
-  },
-  info: {
-    filled: ['bg-sky-600', 'text-white', 'hover:bg-sky-700', 'focus-visible:ring-sky-500'],
-    tonal: ['bg-sky-100', 'text-sky-800', 'hover:bg-sky-200', 'focus-visible:ring-sky-500'],
-    outlined: ['border', 'border-sky-600', 'text-sky-700', 'hover:bg-sky-50', 'focus-visible:ring-sky-500'],
-    text: ['text-sky-700', 'hover:bg-sky-50', 'focus-visible:ring-sky-500'],
-    elevated: ['bg-white', 'text-sky-700', 'shadow-sm', 'hover:bg-sky-50', 'hover:shadow-md', 'focus-visible:ring-sky-500'],
-  },
-  neutral: {
-    filled: ['bg-gray-700', 'text-white', 'hover:bg-gray-800', 'focus-visible:ring-gray-500'],
-    tonal: ['bg-gray-100', 'text-gray-800', 'hover:bg-gray-200', 'focus-visible:ring-gray-500'],
-    outlined: ['border', 'border-gray-300', 'text-gray-700', 'hover:bg-gray-50', 'focus-visible:ring-gray-500'],
-    text: ['text-gray-700', 'hover:bg-gray-100', 'focus-visible:ring-gray-500'],
-    elevated: ['bg-white', 'text-gray-700', 'shadow-sm', 'hover:bg-gray-50', 'hover:shadow-md', 'focus-visible:ring-gray-500'],
-  },
-};
-
-const APPEARANCE_CLASSES: Record<ButtonAppearance, string[]> = {
-  button: [],
-  icon: ['shrink-0', 'rounded-full', 'p-0'],
-  fab: ['shrink-0', 'rounded-full', 'p-0', 'shadow-lg', 'hover:shadow-xl'],
-  'extended-fab': ['rounded-full', 'px-5', 'shadow-lg', 'hover:shadow-xl'],
-};
+import { booleanAttribute, Directive, ElementRef, HostBinding, Input, OnChanges, OnInit, Renderer2, SimpleChanges } from '@angular/core';
+import { APPEARANCE_CLASSES, BASE_CLASSES, BUTTON_RADIUS_CLASSES, ButtonAppearance, ButtonColor, ButtonRounded, ButtonSize, ButtonVariant, COLOR_CLASSES, DISABLED_CLASSES, ICON_SIZE_CLASSES, ROUNDED_CLASSES, SIZE_CLASSES, SPINNER_SIZE_CLASSES } from './button.types';
+import { TooltipDirective } from '../directives';
 
 @Directive({
-  selector: 'button[appButton]',
+  selector: '[appButton]',
   standalone: true,
+  hostDirectives: [TooltipDirective],
 })
-export class ButtonDirective implements OnChanges {
+export class ButtonDirective implements OnInit, OnChanges {
   @Input() color: ButtonColor = 'primary';
   @Input() variant: ButtonVariant = 'filled';
   @Input() appearance: ButtonAppearance = 'button';
   @Input() size: ButtonSize = 'md';
+  @Input() tooltip?: string;
+  @Input() loaderText: string = 'Loading...';
+  @Input() rounded?: ButtonRounded;
 
   @Input({ transform: booleanAttribute }) loading = false;
   @Input({ transform: booleanAttribute }) fullWidth = false;
@@ -126,22 +31,38 @@ export class ButtonDirective implements OnChanges {
   }
 
   private appliedClasses: string[] = [];
+  private appliedSpinnerSizeClass?: string;
   private spinnerElement?: HTMLElement;
+  private loaderTextElement?: HTMLElement;
+  private originalContent?: DocumentFragment;
 
   constructor(
     private readonly elementRef: ElementRef<HTMLButtonElement>,
     private readonly renderer: Renderer2,
+    private readonly tooltipDirective: TooltipDirective,
   ) {}
 
   ngOnChanges(_changes: SimpleChanges): void {
     this.applyClasses();
-    this.updateSpinner();
+    this.updateLoadingState();
+    this.updateTooltip();
+  }
+
+  ngOnInit(): void {
+    this.applyClasses();
+    this.updateLoadingState();
+    this.updateTooltip();
+  }
+
+  private updateTooltip(): void {
+    this.tooltipDirective.tooltipText = this.tooltip ?? '';
+    this.tooltipDirective.setTooltipEnabled(this.appearance === 'icon' || !!this.tooltip);
   }
 
   private applyClasses(): void {
     const sizeClasses = this.appearance === 'icon' || this.appearance === 'fab' ? ICON_SIZE_CLASSES[this.size] : SIZE_CLASSES[this.size];
 
-    const isDisabled = this.isDisabled;
+    const radiusClass = this.rounded ? ROUNDED_CLASSES[this.rounded] : this.appearance === 'button' ? BUTTON_RADIUS_CLASSES[this.size] : 'rounded-full';
 
     const classes = [
       ...BASE_CLASSES,
@@ -149,6 +70,7 @@ export class ButtonDirective implements OnChanges {
       ...COLOR_CLASSES[this.color][this.variant],
       ...APPEARANCE_CLASSES[this.appearance],
       ...DISABLED_CLASSES[this.variant],
+      radiusClass,
     ];
 
     if (this.fullWidth) {
@@ -159,39 +81,81 @@ export class ButtonDirective implements OnChanges {
       this.renderer.removeClass(this.elementRef.nativeElement, className);
     }
 
-    for (const className of new Set(classes)) {
+    const uniqueClasses = [...new Set(classes)];
+    for (const className of uniqueClasses) {
       this.renderer.addClass(this.elementRef.nativeElement, className);
     }
 
-    this.appliedClasses = [...new Set(classes)];
+    this.appliedClasses = uniqueClasses;
   }
 
-  private updateSpinner(): void {
+  private updateLoadingState(): void {
     const button = this.elementRef.nativeElement;
+    const isIconOnly = this.appearance === 'icon' || this.appearance === 'fab';
 
-    if (this.loading && !this.spinnerElement) {
-      const spinner = this.renderer.createElement('span') as HTMLElement;
+    if (this.loading) {
+      // 1. Original content ko save karke DOM se hatao (sirf ek baar)
+      if (!this.originalContent) {
+        const fragment = document.createDocumentFragment();
+        while (button.firstChild) {
+          fragment.appendChild(button.firstChild);
+        }
+        this.originalContent = fragment;
+      }
 
-      this.renderer.addClass(spinner, 'size-4');
-      this.renderer.addClass(spinner, 'shrink-0');
-      this.renderer.addClass(spinner, 'animate-spin');
-      this.renderer.addClass(spinner, 'rounded-full');
-      this.renderer.addClass(spinner, 'border-2');
-      this.renderer.addClass(spinner, 'border-current');
-      this.renderer.addClass(spinner, 'border-r-transparent');
+      // 2. Spinner create & append karo agar nahi hai
+      if (!this.spinnerElement) {
+        const spinner = this.renderer.createElement('span') as HTMLElement;
+        this.renderer.addClass(spinner, 'shrink-0');
+        this.renderer.addClass(spinner, 'animate-spin');
+        this.renderer.addClass(spinner, 'rounded-full');
+        this.renderer.addClass(spinner, 'border-2');
+        this.renderer.addClass(spinner, 'border-current');
+        this.renderer.addClass(spinner, 'border-r-transparent');
+        this.renderer.setAttribute(spinner, 'aria-hidden', 'true');
+        this.renderer.appendChild(button, spinner);
+        this.spinnerElement = spinner;
+      }
+      const newSizeClass = SPINNER_SIZE_CLASSES[this.size];
+      if (this.appliedSpinnerSizeClass !== newSizeClass) {
+        if (this.appliedSpinnerSizeClass) {
+          this.renderer.removeClass(this.spinnerElement, this.appliedSpinnerSizeClass);
+        }
+        this.renderer.addClass(this.spinnerElement, newSizeClass);
+        this.appliedSpinnerSizeClass = newSizeClass;
+      }
 
-      this.renderer.setAttribute(spinner, 'aria-hidden', 'true');
-      this.renderer.insertBefore(button, spinner, button.firstChild);
+      // 3. loaderText handle karo (icon aur fab ke case mein skip)
+      const shouldShowText = !isIconOnly && !!this.loaderText?.trim();
+      if (shouldShowText) {
+        if (!this.loaderTextElement) {
+          const textEl = this.renderer.createElement('span') as HTMLElement;
+          this.renderer.appendChild(button, textEl);
+          this.loaderTextElement = textEl;
+        }
+        this.renderer.setProperty(this.loaderTextElement, 'textContent', this.loaderText);
+      } else if (this.loaderTextElement) {
+        this.renderer.removeChild(button, this.loaderTextElement);
+        this.loaderTextElement = undefined;
+      }
+    } else {
+      // 1. Spinner aur loaderText remove karo
+      if (this.spinnerElement) {
+        this.renderer.removeChild(button, this.spinnerElement);
+        this.spinnerElement = undefined;
+        this.appliedSpinnerSizeClass = undefined;
+      }
 
-      this.spinnerElement = spinner;
-    }
+      if (this.loaderTextElement) {
+        this.renderer.removeChild(button, this.loaderTextElement);
+        this.loaderTextElement = undefined;
+      }
 
-    if (this.spinnerElement) {
-      this.renderer.setStyle(
-        this.spinnerElement,
-        'display',
-        this.loading ? 'inline-block' : 'none',
-      );
+      // 2. Original content wapas restore karo
+      if (this.originalContent) {
+        button.appendChild(this.originalContent);
+        this.originalContent = undefined;
+      }
     }
   }
 }

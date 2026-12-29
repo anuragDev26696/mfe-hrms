@@ -1,7 +1,7 @@
 <ng-content select="[formFieldLabel]" />
 
 <div 
-  class="flex min-h-9 items-center rounded-md border bg-white transition-colors dark:bg-slate-900 overflow-hidden"
+  class="flex min-h-10 items-center rounded-md border bg-white transition-colors dark:bg-slate-900 overflow-hidden"
   [ngClass]="{
     'border-blue-600 ring-1 ring-blue-600': control?.focused && !control?.errorState,
     'border-red-600': control?.errorState,
@@ -36,5 +36,14 @@
     </div>
   }
 </div>
-<ng-content select="[formFieldError]" />
-<ng-content select="[formFieldHint]" />
+<div class="form-field-subscript">
+  @switch (displayedMessages) {
+    @case ('error') {
+      <ng-content select="[formFieldError]" />
+    }
+
+    @case ('hint') {
+      <ng-content select="[formFieldHint]" />
+    }
+  }
+</div>

@@ -1,4 +1,4 @@
-export enum Permissions
+export enum UserPermissions
 {
     EmployeeView = "Employee.View",
     EmployeeCreate = "Employee.Create",

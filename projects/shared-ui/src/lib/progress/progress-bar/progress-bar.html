@@ -1,0 +1,26 @@
+<div class="w-full">
+    @if (showLabel() || label()) {
+    <div class="mb-1 flex items-center justify-between text-xs font-medium">
+        <span [class]="colorClasses().text">{{ label() || 'Loading...' }}</span>
+        @if (mode() === 'determinate' || mode() === 'buffer') {
+        <span [class]="colorClasses().text">{{ clampedValue() }}%</span>
+        }
+    </div>
+    }
+
+    <div role="progressbar" class="relative w-full overflow-hidden"
+        [class]="trackClasses()"
+        [attr.aria-label]="label() || 'Progress bar'"
+        [attr.aria-valuemin]="0"
+        [attr.aria-valuemax]="100"
+        [attr.aria-valuenow]="isIndeterminate() ? null : clampedValue()"
+      >
+      <!-- Buffer bar (sirf buffer mode me) -->
+      @if (mode() === 'buffer') {
+        <div class="absolute inset-y-0 left-0 transition-all duration-300 ease-out" [class]="[colorClasses().buffer, shapeClass()]" [style.width.%]="clampedBufferValue()"></div>
+      }
+
+      <!-- Main indicator bar -->
+      <div class="absolute inset-y-0 left-0 transition-all duration-300 ease-out" [class]="indicatorClasses()" [style.width.%]="isIndeterminate() ? 100 : clampedValue()"></div>
+    </div>
+</div>

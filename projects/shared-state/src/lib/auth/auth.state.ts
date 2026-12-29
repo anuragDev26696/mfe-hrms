@@ -157,7 +157,7 @@ export class AuthState {
     );
   }
 
-  @Action(AuthActions.RefreshToken)
+  @Action(AuthActions.RefreshToken, {cancelUncompleted: true})
   refreshToken(ctx: StateContext<AuthStateModel>) {
     const deviceName = this.getDeviceName();
 
@@ -347,6 +347,16 @@ export class AuthState {
       isSessionsLoading: false,
       sessionsError: null,
       revokingSessionId: null,
+    });
+  }
+
+  @Action(AuthActions.SessionExpired)
+  sessionExpired(ctx: StateContext<AuthStateModel>): void {
+    this.tokenStorage.clearAccessToken();
+    this.tokenStorage.markLoggedOut();
+    ctx.setState({
+      ...authStateDefaults,
+      isInitialized: true,
     });
   }
 

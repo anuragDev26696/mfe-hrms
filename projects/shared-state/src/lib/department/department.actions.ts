@@ -21,6 +21,11 @@ export namespace DepartmentActions {
     constructor(public id: number, public request: DepartmentRequest) {}
   }
 
+  export class Delete {
+    static readonly type = '[Department] Delete';
+    constructor(public readonly id: number) {}
+  }
+
   export class Restore {
     static readonly type = '[Department] Restore';
     constructor(public id: number) {}

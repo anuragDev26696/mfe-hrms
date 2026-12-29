@@ -51,10 +51,20 @@ export class TooltipDirective implements OnDestroy {
     return (host.getAttribute('aria-label') || host.getAttribute('title') || '');
   }
 
+  private enabled = true;
+  setTooltipEnabled(enabled: boolean): void {
+    this.enabled = enabled;
+    if (!enabled) {
+      this.clearTimer('show');
+      this.clearTimer('hide');
+      this.destroyOverlay();
+    }
+  }
+
   @HostListener('mouseenter')
   @HostListener('focus')
   show(): void {
-    if (!this.resolvedText.trim() || this.overlayRef) return;
+    if (!this.enabled || !this.resolvedText.trim() || this.overlayRef) return;
 
     this.clearTimer('hide');
 

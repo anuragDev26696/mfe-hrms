@@ -1,0 +1,78 @@
+<section class="mx-auto max-w-3xl space-y-6 p-4">
+  <div>
+    <h1 class="text-2xl font-semibold text-gray-900 dark:text-white">{{ isEditMode ? 'Edit Leave Policy' : 'Create Leave Policy' }}</h1>
+    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Configure leave allocation and credit rules for a leave type.</p>
+  </div>
+
+  @if (isLoading() && isEditMode) {
+    <div class="rounded-xl border border-gray-200 p-8 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
+      <lib-progress-spinner color="primary" class="block"></lib-progress-spinner>
+      <p>Loading leave policy...</p>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-6 rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-slate-900">
+      <div class="grid gap-5 sm:grid-cols-2">
+        <lib-form-field>
+          <label formFieldLabel>Leave Type</label>
+          <lib-select formControlName="leaveTypeId" placeholder="Select leave type">
+            @for (leaveType of leaveTypes() ?? []; track leaveType.id) {
+                <lib-option [value]="leaveType.id">{{ leaveType.name }} ({{ leaveType.code }})</lib-option>
+            } @empty {
+                <lib-option disabled>No Leave Type fond</lib-option>
+            }
+          </lib-select>
+          <p formFieldError>Please select a leave type.</p>
+        </lib-form-field>
+
+        <lib-form-field>
+          <label formFieldLabel for="year">Policy Year</label>
+          <input id="year" appInput type="number" formControlName="year" min="1900" max="2100" />
+          <p formFieldError>Enter a year between 1900 and 2100.</p>
+        </lib-form-field>
+
+        <lib-form-field>
+          <label formFieldLabel for="annualAllocation">Annual Allocation (Days)</label>
+          <input id="annualAllocation" appInput type="number" formControlName="annualAllocation" min="0" max="365" step="0.5" />
+          <p formFieldError>Allocation must be between 0 and 365 days.</p>
+        </lib-form-field>
+
+        <lib-form-field>
+          <label formFieldLabel>Credit Frequency</label>
+          <lib-select formControlName="creditFrequency">
+            <lib-option [value]="LeaveCreditFrequency.Yearly">Yearly</lib-option>
+            <lib-option [value]="LeaveCreditFrequency.Monthly">Monthly</lib-option>
+          </lib-select>
+        </lib-form-field>
+
+        <lib-form-field>
+          <label formFieldLabel>Credit Timing</label>
+          <lib-select formControlName="creditTiming">
+            <lib-option [value]="LeaveCreditTiming.BeginningOfPeriod">Beginning of period</lib-option>
+            <lib-option [value]="LeaveCreditTiming.EndOfPeriod">End of period</lib-option>
+          </lib-select>
+        </lib-form-field>
+      </div>
+
+      <div class="space-y-4 border-t border-gray-200 pt-5 dark:border-gray-700">
+        <lib-checkbox formControlName="allowCarryForward" class="block" (checkedChange)="onCarryForwardChange()">Allow carry forward</lib-checkbox>
+
+        @if (form.controls.allowCarryForward.value) {
+            <lib-form-field class="max-w-sm block">
+              <label formFieldLabel for="maxCarryForwardDays">Maximum Carry Forward (Days)</label>
+              <input id="maxCarryForwardDays" appInput type="number" formControlName="maxCarryForwardDays" min="0" max="365" step="0.5" />
+              <p formFieldError>Maximum carry forward must be between 0 and 365 days.</p>
+            </lib-form-field>
+        }
+      </div>
+
+      @if (isEditMode) {
+        <lib-checkbox formControlName="isActive" class="border-t border-gray-200 pt-5 dark:border-gray-700 block">Active</lib-checkbox>
+      }
+
+      <div class="flex justify-end gap-3 border-t border-gray-200 pt-5 dark:border-gray-700">
+        <button type="button" appButton color="neutral" variant="outlined" [disabled]="isSaving()" (click)="cancel()">Cancel</button>
+        <button type="submit" appButton color="primary" [loading]="isSaving()" [disabled]="form.invalid || isSaving()">{{ isEditMode ? 'Update Policy' : 'Create Policy' }}</button>
+      </div>
+    </form>
+  }
+</section>

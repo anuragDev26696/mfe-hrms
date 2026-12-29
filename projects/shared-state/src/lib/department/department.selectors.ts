@@ -9,6 +9,10 @@ export class DepartmentSelectors {
   static departments(state: DepartmentStateModel): PagedData<Department> | null {
     return state.departments;
   }
+  @Selector([DepartmentState])
+  static filters(state: DepartmentStateModel): DepartmentSearchDto {
+    return state.filter;
+  }
 
   @Selector([DepartmentState])
   static selectedDepartment(state: DepartmentStateModel): Department | null {

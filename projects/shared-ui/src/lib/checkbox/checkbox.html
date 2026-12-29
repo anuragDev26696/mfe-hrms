@@ -1,19 +1,19 @@
-<div class="flex items-center gap-2" [ngClass]="alignmentClass" [class.flex-row-reverse]="labelPosition === 'before'" [class.cursor-pointer]="!disabled" [class.cursor-not-allowed]="disabled">
-  <input #checkboxInput type="checkbox" class="peer sr-only" [id]="id" [name]="name" [checked]="checked" [indeterminate]="indeterminate" [disabled]="disabled" [required]="required" [attr.aria-label]="ariaLabel || null" [attr.aria-describedby]="ariaDescribedby || null" (change)="onInputChange($event)" (blur)="onBlur()"/>
+<label class="flex w-full min-w-0 items-center gap-2" [ngClass]="alignmentClass" [class.flex-row-reverse]="labelPosition === 'before'" [class.cursor-pointer]="!disabled" [class.cursor-not-allowed]="disabled">
+  <input type="checkbox" class="peer sr-only" [id]="id" [name]="name" [checked]="checked" [indeterminate]="indeterminate" [disabled]="disabled" [required]="required" [attr.aria-label]="ariaLabel || null" [attr.aria-describedby]="ariaDescribedby || null" (change)="onInputChange($event)" (blur)="onBlur()"/>
 
-  <span aria-hidden="true" class="inline-flex shrink-0 items-center justify-center rounded-full border transition-colors duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-60" [ngClass]="[checkboxSizeClass, colorClass]">
+  <span aria-hidden="true" class="checkbox-indicator inline-flex shrink-0 items-center justify-center rounded-full border transition-colors duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2" [ngClass]="[checkboxSizeClass, variantClass, colorClass, disabledClasses]">
     @if (checked && !indeterminate) {
-      <svg viewBox="0 0 20 20" fill="none" class="size-3/5">
-        <path d="M4 10.5L8 14L16 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      <svg viewBox="0 0 20 20" fill="none" class="size-3/5" [class.text-white]="variant === 'filled'">
+        <path d="M4 10.5L8 14L16 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     }
 
     @if (indeterminate) {
-      <span class="h-0.5 w-1/2 rounded-full bg-current"></span>
+      <span class="h-0.5 w-1/2 rounded-full" [class.bg-white]="variant === 'filled'" [class.bg-current]="variant !== 'filled'"></span>
     }
   </span>
 
-  <label [for]="id" class="min-w-0 select-none" [ngClass]="labelSizeClass" [class.flex-1]="labelFullWidth" [class.sr-only]="labelHidden" [class.cursor-pointer]="!disabled" [class.cursor-not-allowed]="disabled">
+  <span class="min-w-0 select-none peer-disabled:text-disabled/38" [ngClass]="labelSizeClass" [class.flex-1]="labelFullWidth" [class.sr-only]="labelHidden">
     <ng-content />
-  </label>
-</div>
+  </span>
+</label>

@@ -38,6 +38,14 @@ import {
   LucideArrowLeft,
   LucideArrowRight,
   LucideSave,
+  LucideUserRoundX,
+  LucideTrash,
+  LucideUserRoundCheck,
+  LucideUpload,
+  LucideCalendarX,
+  LucideEllipsisVertical,
+  LucideEllipsis,
+  LucideDownload,
 } from '@lucide/angular';
 
 export function provideSharedIcons() {
@@ -69,9 +77,10 @@ export function provideSharedIcons() {
     LucideShieldCheck,
     LucideBuildingComplex,
     LucideUserRound,
+    LucideUserRoundX,
+    LucideUserRoundCheck,
     LucideMonitorSmartphone,
     LucideRefreshCw,
-    LucideLoaderCircle,
     LucideGlobe,
     LucideCalendarPlus,
     LucideClock,
@@ -81,5 +90,11 @@ export function provideSharedIcons() {
     LucideArrowLeft,
     LucideArrowRight,
     LucideSave,
+    LucideTrash,
+    LucideUpload,
+    LucideCalendarX,
+    LucideEllipsisVertical,
+    LucideEllipsis,
+    LucideDownload,
   );
 }

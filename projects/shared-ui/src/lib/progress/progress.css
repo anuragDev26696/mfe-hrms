@@ -1,0 +1,41 @@
+@keyframes progress-indeterminate {
+  0% { transform: translateX(-100%) scaleX(0.4); }
+  50% { transform: translateX(0%) scaleX(0.7); }
+  100% { transform: translateX(100%) scaleX(0.4); }
+}
+
+@keyframes progress-query {
+  0% { transform: translateX(100%) scaleX(0.4); }
+  50% { transform: translateX(0%) scaleX(0.7); }
+  100% { transform: translateX(-100%) scaleX(0.4); }
+}
+
+@keyframes spinner-rotate {
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes spinner-dash {
+  0% {
+    stroke-dasharray: 1, 200;
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dasharray: 90, 200;
+    stroke-dashoffset: -35;
+  }
+  100% {
+    stroke-dasharray: 90, 200;
+    stroke-dashoffset: -124;
+  }
+}
+
+.animate-progress-indeterminate {
+  animation: progress-indeterminate 1.6s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
+  transform-origin: left center;
+}
+.animate-progress-query {
+  animation: progress-query 1.6s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
+  transform-origin: right center;
+}
+.animate-spinner-rotate { animation: spinner-rotate 2s linear infinite; }
+.animate-spinner-dash { animation: spinner-dash 1.5s ease-in-out infinite; }

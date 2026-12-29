@@ -1,0 +1,82 @@
+<div class="space-y-6 p-4">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-gray-900 dark:text-white">Roles</h1>
+      <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Manage roles and their assigned permissions.</p>
+    </div>
+
+    <button type="button" appButton color="neutral" variant="outlined" size="sm"
+      [loading]="isLoading()"
+      [disabled]="isLoading()"
+      (click)="loadRoles()"
+    >
+      <svg lucideIcon="refresh-cw" class="size-4"></svg>
+      Refresh
+    </button>
+  </div>
+  @if(isLoading()){
+    <lib-progress-bar mode="indeterminate" />
+  }
+
+  <!-- Role List -->
+  <div class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
+    <div class="border-b border-gray-200 px-5 py-4 dark:border-gray-700">
+      <h2 class="font-semibold text-gray-900 dark:text-white">
+        Available Roles
+      </h2>
+      <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+        {{ roles()?.length ?? 0 }} roles
+      </p>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-100 text-left text-sm">
+        <thead class="bg-gray-50 text-xs uppercase text-gray-500 dark:bg-gray-800 dark:text-gray-400">
+          <tr>
+            <th class="px-5 py-3 font-medium">Role ID</th>
+            <th class="px-5 py-3 font-medium">Role Name</th>
+            <th class="px-5 py-3 text-right font-medium">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+          @if (isLoading() && !roles()) {
+            <tr>
+              <td colspan="3" class="px-5 py-12 text-center text-gray-500">
+                Loading roles...
+              </td>
+            </tr>
+          } @else if (roles()?.length) {
+            @for (role of roles(); track role.id) {
+              <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/60">
+                <td class="px-5 py-4 text-gray-500 dark:text-gray-400">
+                  {{ role.id }}
+                </td>
+
+                <td class="px-5 py-4">
+                  <p class="font-medium text-gray-900 dark:text-white">{{ role.name }}</p>
+                </td>
+
+                <td class="px-5 py-4 text-right">
+                  @if (updateAccess()) {
+                    <button type="button" appButton color="primary" variant="text" size="sm" (click)="managePermissions(role.id)">
+                        <svg lucideIcon="shield-check" class="size-4"></svg>
+                        Manage Permissions
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          } @else {
+            <tr>
+              <td colspan="3" class="px-5 py-12 text-center">
+                <p class="font-medium text-gray-700 dark:text-gray-300">No roles found</p>
+                <p class="mt-1 text-sm text-gray-500">No roles are currently available.</p>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
