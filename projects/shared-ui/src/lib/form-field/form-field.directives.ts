@@ -90,7 +90,7 @@ export class FormFieldErrorDirective {}
     }
   ],
   host: {
-    class: 'w-full h-full bg-transparent p-0 text-sm text-gray-900 placeholder:text-gray-400 outline-none border-none focus:ring-0 focus:outline-none disabled:cursor-not-allowed disabled:text-gray-500'
+    class: 'w-full h-full bg-transparent text-sm text-slate-900 placeholder:text-gray-400 dark:text-slate-100 dark:accent-slate-100 dark:placeholder:text-slate-500 outline-none border-none focus:ring-0 focus:outline-none disabled:cursor-not-allowed disabled:text-gray-500 dark:disabled:text-gray-100 py-2'
   }
 })
 export class InputDirective implements FormFieldControl, OnInit, OnDestroy {

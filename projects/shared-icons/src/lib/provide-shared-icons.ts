@@ -46,6 +46,9 @@ import {
   LucideEllipsisVertical,
   LucideEllipsis,
   LucideDownload,
+  LucideClipboard,
+  LucideClipboardList,
+  LucideClipboardCheck,
 } from '@lucide/angular';
 
 export function provideSharedIcons() {
@@ -96,5 +99,7 @@ export function provideSharedIcons() {
     LucideEllipsisVertical,
     LucideEllipsis,
     LucideDownload,
+    LucideClipboardList,
+    LucideClipboardCheck,
   );
 }

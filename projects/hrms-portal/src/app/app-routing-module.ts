@@ -50,6 +50,12 @@ const routes: Routes = [
         loadChildren: () => import('./pages/employees/employee-routing.module').then(em => em.EmployeeRouteModule),
       },
       {
+        path: 'employee',
+        loadChildren: () => loadRemoteModule({type: 'module', remoteEntry: 'http://localhost:4201/remoteEntry.js', exposedModule: './Module'}).then((m) => m.EmployeeModule),
+        canActivate: [authGuard, permissionGuard],
+        data: {permissions: [UserPermissions.EmployeeView]},
+      },
+      {
         path: 'roles',
         title: 'Roles',
         loadComponent: () => import('./pages/roles-page/roles-page').then(m => m.RolesPage),
@@ -77,7 +83,16 @@ const routes: Routes = [
         path: 'leave-balances',
         title: 'Leave Balances',
         loadComponent: () => import('./pages/leave-balances/leave-balances').then(m => m.LeaveBalances),
-      }
+      },
+      {
+        path: 'attendance',
+        title: 'Attendance Management - HRMS',
+        loadComponent: () => import('./pages/attendance/attendance-management/attendance-management').then(m => m.AttendanceManagement),
+        canActivate: [permissionGuard],
+        data: {
+          permissions: [UserPermissions.AttendanceViewAll],
+        },
+      },
     ],
     canActivate: [authGuard],
   },
@@ -92,12 +107,6 @@ const routes: Routes = [
     title: 'HRMS - - Forgot Password',
     loadComponent: () => import('./pages/forgot-password-page/forgot-password-page').then(f => f.ForgotPasswordPage),
     canActivate: [guestGuard]
-  },
-  {
-    path: 'employee',
-    loadChildren: () => loadRemoteModule({type: 'module', remoteEntry: 'http://localhost:4201/remoteEntry.js', exposedModule: './Module'}).then((m) => m.EmployeeModule),
-    canActivate: [authGuard, permissionGuard],
-    data: {permissions: [UserPermissions.EmployeeView]},
   },
   {
     path: '**',

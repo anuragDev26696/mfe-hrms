@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SharedApi } from './shared-api';
+import { AttendanceManagement } from './attendance-management';
 
-describe('SharedApi', () => {
-  let component: SharedApi;
-  let fixture: ComponentFixture<SharedApi>;
+describe('AttendanceManagement', () => {
+  let component: AttendanceManagement;
+  let fixture: ComponentFixture<AttendanceManagement>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SharedApi],
+      imports: [AttendanceManagement],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(SharedApi);
+    fixture = TestBed.createComponent(AttendanceManagement);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
