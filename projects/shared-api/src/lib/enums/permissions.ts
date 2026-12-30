@@ -31,4 +31,8 @@ export enum UserPermissions
     LeaveCancel = "Leave.Cancel",
     LeaveApprove = "Leave.Approve",
     LeaveBalanceManage = "LeaveBalance.Manage",
+  AttendanceViewAll = "Attendance.ViewAll",
+  AttendanceManage = "Attendance.Manage",
+  AttendanceRequestViewAll = "AttendanceRequest.ViewAll",
+  AttendanceRequestApprove = "AttendanceRequest.Approve",
 }

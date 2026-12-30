@@ -31,6 +31,7 @@ export interface AttendanceSession {
   endReason: AttendanceSessionEndReason | null;
   source: AttendanceSource;
   remarks: string | null;
+  attendanceRequestId?: number | null
 }
 
 export interface Attendance {

@@ -1,28 +1,29 @@
 <section class="space-y-6 p-4">
-  <header>
-    <h1 class="text-2xl font-semibold">My Leave</h1>
-    <p class="mt-1 text-sm text-gray-500">Apply for leave and view your leave history.</p>
+  <header class="flex gap-2 items-start flex-wrap">
+    <div class="grow">
+      <h1 class="text-2xl font-semibold">My Leave</h1>
+      <p class="mt-1 text-sm text-gray-500">Apply for leave and view your leave history.</p>
+    </div>
     <a routerLink="balance" appButton color="neutral" variant="outlined">View Leave Balance</a>
   </header>
 
   <!-- Apply for Leave -->
-  <section class="rounded-lg border border-gray-200 p-5">
+  <section class="rounded-lg border border-gray-200 p-5 bg-white dark:bg-slate-900 dark:text-white">
     <h2 class="mb-5 text-lg font-semibold">Apply for Leave</h2>
 
     <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
-      <lib-form-field>
-        <label for="leaveTypeId" formFieldLabel>Leave Type</label>
-
-        <lib-select id="leaveTypeId" formControlName="leaveTypeId">
-          <lib-option [value]="0">Select leave type</lib-option>
-          @for (leaveType of leaveTypes(); track leaveType.id) {
-            <lib-option [value]="leaveType.id">{{ leaveType.name }}</lib-option>
-          }
-        </lib-select>
-        <p formFieldError>Please select a leave type.</p>
-      </lib-form-field>
-
-      <div class="grid gap-4 sm:grid-cols-2">
+      
+      <div class="grid gap-x-4 gap-y-2 sm:grid-cols-2">
+        <lib-form-field class="sm:col-span-2">
+          <label for="leaveTypeId" formFieldLabel>Leave Type</label>
+          <lib-select id="leaveTypeId" formControlName="leaveTypeId">
+            <lib-option [value]="0">Select leave type</lib-option>
+            @for (leaveType of leaveTypes(); track leaveType.id) {
+              <lib-option [value]="leaveType.id">{{ leaveType.name }}</lib-option>
+            }
+          </lib-select>
+          <p formFieldError>Please select a leave type.</p>
+        </lib-form-field>
         <lib-form-field>
           <label for="startDate" formFieldLabel>Start Date</label>
           <input appInput id="startDate" type="date" formControlName="startDate" />

@@ -13,6 +13,14 @@ const routes: Routes = [
     title: 'My Leave',
     loadChildren: () => import('./pages/leaves/leave-routing-module').then(m => m.LeaveRoutingModule),
   },
+  {
+    path: 'attendance',
+    loadChildren: () => import('./pages/attendance/attendance-routing-module').then(m => m.AttendanceRoutingModule),
+  },
+  {
+    path: 'attendance-requests',
+    loadChildren: () => import('./pages/attendance-request/attendance-request-routing-module').then(m => m.AttendanceRequestRoutingModule),
+  },
 ];
 
 @NgModule({

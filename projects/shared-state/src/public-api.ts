@@ -1,3 +1,4 @@
+export * from './lib/attendance';
 export * from './lib/shared-state';
 export * from './lib/department';
 export * from './lib/employee';

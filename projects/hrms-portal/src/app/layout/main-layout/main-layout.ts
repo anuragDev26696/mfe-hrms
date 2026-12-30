@@ -44,6 +44,10 @@ export class MainLayout {
     this.item('dashboard', 'Dashboard', 'layout-dashboard',' /'),
     this.item('employees', 'Employees', 'users','/employees', UserPermissions.EmployeeView),
     this.item('departments', 'Departments', 'building-2', '/departments', UserPermissions.DepartmentView),
+    this.item('leaves', 'My Leaves', 'calendar-days', '/employee/leaves'),
+    this.item('attendance', 'My Attendance', 'clock', '/employee/attendance'),
+    this.item('attendance-requests', 'Attendance Requests', 'clipboard-list', '/employee/attendance-requests'),
+    this.item('attendance-management', 'Attendance Management', 'clipboard-check', '/attendance', UserPermissions.AttendanceViewAll),
     {
       id: 'administration',
       label: 'Administration',
@@ -82,19 +86,7 @@ export class MainLayout {
     return name.split(/\s+/).slice(0, 2).map(part => part.charAt(0).toUpperCase()).join('');
   });
 
-  readonly isProfileMenuOpen = signal(false);
-
-  toggleProfileMenu(): void {
-    this.isProfileMenuOpen.update(open => !open);
-    this.activeFlyout.set(null);
-  }
-
-  closeProfileMenu(): void {
-    this.isProfileMenuOpen.set(false);
-  }
-
   logout(): void {
-    this.closeProfileMenu();
     this.store.dispatch(new AuthActions.Logout()).subscribe(() => {
       this.router.navigateByUrl('/login');
     });

@@ -4,7 +4,9 @@
 @theme {
     --color-disabled: #1a1b1f;
 }
-
+@media (prefers-color-scheme: dark){
+    ::-webkit-calendar-picker-indicator {filter: invert(1);}
+}
 .btn {
     @apply outline-0 rounded-md inline-flex items-center bg-(--btn-bg) text-(--btn-text) border-(--btn-bg) hover:bg-(--btn-hover-bg) hover:border-(--btn-hover-border-color) hover:text-(--btn-hover-text) not-disabled:cursor-pointer disabled:cursor-not-allowed select-none;
 }
