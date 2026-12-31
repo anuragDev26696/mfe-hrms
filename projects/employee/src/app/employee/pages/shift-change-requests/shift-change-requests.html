@@ -1,0 +1,144 @@
+<div class="space-y-6 p-4">
+  <div>
+    <h1 class="text-2xl font-semibold text-slate-900 dark:text-white">My Shift Change Requests</h1>
+    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Request a different shift and track your request status.</p>
+  </div>
+
+  <section class="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+    <h2 class="mb-4 text-lg font-semibold text-slate-900 dark:text-white">New Shift Change Request</h2>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <lib-form-field class="block">
+          <label for="requestedShiftId" formFieldLabel>Requested Shift</label>
+          <lib-select id="requestedShiftId" formControlName="requestedShiftId">
+            <lib-option [value]="0">Select shift</lib-option>
+            @for (shift of availableShifts(); track shift.id) {
+              <lib-option [value]="shift.id">
+                {{ shift.name }} ({{ shift.code }})
+                — {{ shift.startTime.slice(0, 5) }} to
+                {{ shift.endTime.slice(0, 5) }}
+                {{ shift.isOvernight ? '(Overnight)' : '' }}
+              </lib-option>
+            } @empty{
+              <lib-option disabled>{{isShiftLoading() ? 'Loading shifts...' : 'No shift found'}}</lib-option>
+            }
+          </lib-select>
+          <p formFieldError>Please select a shift.</p>
+        </lib-form-field>
+
+        <lib-form-field class="block">
+          <label for="effectiveFrom" formFieldLabel>Effective From</label>
+          <input appInput id="effectiveFrom" type="date" formControlName="effectiveFrom" [min]="today" />
+          <p formFieldError>Please select a valid effective date.</p>
+        </lib-form-field>
+      </div>
+
+      <lib-form-field class="block">
+        <label for="reason" formFieldLabel>Reason</label>
+        <textarea appInput id="reason" formControlName="reason" rows="3" maxlength="1000" placeholder="Explain why you need this shift change."></textarea>
+        <p formFieldError>Please enter a reason (maximum 1000 characters).</p>
+      </lib-form-field>
+
+      @if (error()) {
+        <p class="text-sm text-red-600 dark:text-red-400">{{ error() }}</p>
+      }
+
+      <div class="flex justify-end">
+        <button appButton type="submit" color="primary" [loading]="isSaving()" loaderText="Saving..." [disabled]="form.invalid || isSaving()">Submit Request</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Request history -->
+  <section class="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
+    <h2 class="border-b border-slate-200 px-5 py-4 dark:border-slate-700 text-lg font-semibold text-slate-900 dark:text-white">Request History</h2>
+
+    @if (isLoading()) {
+      <lib-progress-bar class="block py-8" mode="indeterminate" />
+    }
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+          <tr>
+            <th class="px-5 py-3">Requested Shift</th>
+            <th class="px-5 py-3">Effective From</th>
+            <th class="px-5 py-3">Reason</th>
+            <th class="px-5 py-3">Status</th>
+            <th class="px-5 py-3">Review Remarks</th>
+            <th class="px-5 py-3 text-right">Action</th>
+          </tr>
+        </thead>
+
+        <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+          @for (request of requests(); track request.id) {
+            <tr>
+              <td class="px-5 py-4">
+                <p class="font-medium text-slate-900 dark:text-white">
+                  {{ request.requestedShiftName }}
+                </p>
+                <p class="text-xs text-slate-500">
+                  {{ request.requestedShiftCode }}
+                  · {{ request.startTime.slice(0, 5) }} -
+                  {{ request.endTime.slice(0, 5) }}
+                </p>
+              </td>
+
+              <td class="whitespace-nowrap px-5 py-4">
+                {{ request.effectiveFrom }}
+              </td>
+
+              <td class="min-w-48 px-5 py-4">
+                {{ request.reason }}
+              </td>
+
+              <td class="px-5 py-4">
+                <span
+                  class="rounded-full px-2.5 py-1 text-xs font-medium"
+                  [class.bg-amber-100]="request.status === status.Pending"
+                  [class.text-amber-800]="request.status === status.Pending"
+                  [class.bg-green-100]="request.status === status.Approved"
+                  [class.text-green-800]="request.status === status.Approved"
+                  [class.bg-red-100]="request.status === status.Rejected"
+                  [class.text-red-800]="request.status === status.Rejected"
+                  [class.bg-slate-100]="request.status === status.Cancelled"
+                  [class.text-slate-700]="request.status === status.Cancelled"
+                >
+                  {{ statusLabel(request.status) }}
+                </span>
+              </td>
+
+              <td class="min-w-40 px-5 py-4 text-slate-600 dark:text-slate-300">
+                {{ request.reviewRemarks || '—' }}
+              </td>
+
+              <td class="px-5 py-4 text-right">
+                @if (request.status === status.Pending) {
+                  <button
+                    appButton
+                    type="button"
+                    variant="outlined"
+                    color="danger"
+                    size="sm"
+                    [disabled]="isSaving()"
+                    (click)="cancelRequest(request.id)"
+                  >
+                    Cancel
+                  </button>
+                } @else {
+                  <span class="text-xs text-slate-400">—</span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td class="" colspan="6">
+                <p class="p-8 text-center text-sm text-slate-500">You haven't submitted any shift change requests.</p>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

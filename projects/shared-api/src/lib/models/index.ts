@@ -14,3 +14,6 @@ export * from './leave-balance.model';
 export * from './leave-request.model';
 export * from './leave-type.model';
 export * from './leave-policy.model';
+export * from './shift.model';
+export * from './shift-assignment.model';
+export * from './shift-change-request.model';

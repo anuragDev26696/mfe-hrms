@@ -49,6 +49,7 @@ import {
   LucideClipboard,
   LucideClipboardList,
   LucideClipboardCheck,
+  LucideCalendarClock,
 } from '@lucide/angular';
 
 export function provideSharedIcons() {
@@ -101,5 +102,6 @@ export function provideSharedIcons() {
     LucideDownload,
     LucideClipboardList,
     LucideClipboardCheck,
+    LucideCalendarClock,
   );
 }

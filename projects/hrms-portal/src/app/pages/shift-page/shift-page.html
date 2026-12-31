@@ -1,0 +1,135 @@
+<div class="space-y-6 p-4">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-slate-900 dark:text-slate-100">Shift Management</h1>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Create and manage employee work shifts.</p>
+    </div>
+
+    @if (canCreate()) {
+      <button appButton type="button" (click)="openShiftDialog()">
+        <svg lucideIcon="plus" class="size-4"></svg>
+        Add Shift
+      </button>
+    }
+  </div>
+
+  <!-- Filters -->
+  <div class="flex flex-wrap items-center gap-3">
+    <lib-form-field>
+        <input appInput type="search" [(ngModel)]="keyword" (keyup.enter)="search()" placeholder="Search shifts..." aria-label="Seaech shift" />
+    </lib-form-field>
+
+    <lib-form-field class="basis-30">
+        <lib-select [value]="activeFilter" (selectionChange)="setActiveFilter($event)">
+          <lib-option [value]="null">All shifts</lib-option>
+          <lib-option [value]="true">Active</lib-option>
+          <lib-option [value]="false">Inactive</lib-option>
+        </lib-select>
+    </lib-form-field>
+
+    <button appButton color="neutral" variant="outlined" type="button" (click)="search()">Search</button>
+  </div>
+
+  @if (error()) {
+    <p class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">{{ error() }}</p>
+  }
+
+  <div class="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+    @if (isLoading()) {
+        <lib-progress-bar class="block p-8" />
+    } @else if ((shifts()?.items?.length ?? 0) === 0) {
+      
+    }
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+          <tr>
+            <th class="px-4 py-3">Shift</th>
+            <th class="px-4 py-3">Timing</th>
+            <th class="px-4 py-3">Duration</th>
+            <th class="px-4 py-3">Break</th>
+            <th class="px-4 py-3">Working Days</th>
+            <th class="px-4 py-3">Status</th>
+            <th class="px-4 py-3 text-right">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+          @for (shift of shifts()?.items ?? []; track shift.id) {
+            <tr class="text-slate-700 dark:text-slate-300">
+              <td class="px-4 py-3">
+                <div class="font-medium text-slate-900 dark:text-slate-100">
+                  {{ shift.name }}
+                </div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">
+                  {{ shift.code }}
+                </div>
+              </td>
+
+              <td class="whitespace-nowrap px-4 py-3">
+                {{ shift.startTime.substring(0, 5) }}
+                -
+                {{ shift.endTime.substring(0, 5) }}
+
+                @if (shift.isOvernight) {
+                  <span class="ml-1 text-xs text-indigo-600 dark:text-indigo-400">Overnight</span>
+                }
+              </td>
+
+              <td class="whitespace-nowrap px-4 py-3">
+                {{ getDurationLabel(shift.workingMinutes) }}
+              </td>
+
+              <td class="px-4 py-3">
+                {{ shift.breakDurationMinutes }} min
+              </td>
+
+              <td class="whitespace-nowrap px-4 py-3">
+                {{ getWorkingDaysLabel(shift.workingDays) }}
+              </td>
+
+              <td class="px-4 py-3">
+                <span class="rounded-full px-2.5 py-1 text-xs font-medium"
+                  [class.bg-green-100]="shift.isActive"
+                  [class.text-green-700]="shift.isActive"
+                  [class.dark:bg-green-950]="shift.isActive"
+                  [class.dark:text-green-300]="shift.isActive"
+                  [class.bg-slate-100]="!shift.isActive"
+                  [class.text-slate-600]="!shift.isActive"
+                  [class.dark:bg-slate-800]="!shift.isActive"
+                  [class.dark:text-slate-400]="!shift.isActive"
+                >
+                  {{ shift.isActive ? 'Active' : 'Inactive' }}
+                </span>
+              </td>
+
+              <td class="px-4 py-3">
+                <div class="flex justify-end gap-2">
+                  @if (canUpdate()) {
+                    <button appButton variant="text" color="primary" size="xs" type="button" (click)="openShiftDialog(shift)">Edit</button>
+                  }
+
+                  @if (canChangeStatus()) {
+                    <button appButton variant="text" [color]="shift.isActive ? 'danger' : 'success'" size="xs" type="button"
+                      /* [class.text-red-600]="shift.isActive"
+                      [class.text-green-600]="!shift.isActive" */
+                      (click)="toggleStatus(shift)"
+                    >
+                      {{ shift.isActive ? 'Deactivate' : 'Activate' }}
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+                <td colspan="7">
+                    <div class="p-8 text-center text-sm text-slate-500 dark:text-slate-400">No shifts found.</div>
+                </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

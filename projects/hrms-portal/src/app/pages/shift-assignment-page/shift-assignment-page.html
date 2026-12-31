@@ -1,0 +1,119 @@
+<div class="space-y-6 p-4">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-slate-900 dark:text-slate-100">Employee Shift Assignments</h1>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Manage employee shift assignments and view assignment history.</p>
+    </div>
+
+    <button appButton type="button" [disabled]="!historyEmployeeId()" (click)="openAssignDialog()">
+      <svg lucideIcon="plus" class="size-4"></svg>
+      Assign Shift
+    </button>
+  </div>
+
+  <!-- Employee selection -->
+  <section class="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+    <h2 class="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-200">Select Employee</h2>
+
+    <lib-form-field class="block">
+      <label for="employeeId" formFieldLabel>Employee</label>
+      <lib-select id="employeeId" [value]="employeeId()" (selectionChange)="onEmployeeChange($event)">
+          <!-- [ngModelOptions]="{ standalone: true }" -->
+        <lib-option [value]="0">Select employee</lib-option>
+        @for (employee of employees()?.items; track employee.id) {
+          <lib-option [value]="employee.id">{{ employee.name }} ({{ employee.employeeId }})</lib-option>
+        } @empty {
+          <lib-option disabled>{{ isEmployeeLoading() ? 'Loading employees...' : 'No employees available' }}</lib-option>
+        }
+      </lib-select>
+    </lib-form-field>
+  </section>
+
+  @if (error()) {
+    <p class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">{{ error() }}</p>
+  }
+
+  <!-- Assignment history -->
+  <section class="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-4 dark:border-slate-700">
+      <div>
+        <h2 class="font-semibold text-slate-900 dark:text-slate-100">Assignment History</h2>
+        @if (historyEmployeeId()) {
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Employee ID: {{ historyEmployeeId() }}</p>
+        }
+      </div>
+
+      <span class="text-sm text-slate-500 dark:text-slate-400">{{ history().length }} records</span>
+    </div>
+
+    @if (isLoading()) {
+      <lib-progress-bar class="block py-6" mode="indeterminate" />
+    } @else if (!historyEmployeeId()) {
+      <p class="px-4 py-14 text-center text-sm text-slate-500 dark:text-slate-400">Enter an employee ID to view shift assignment history.</p>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-212 text-left text-sm">
+          <thead class="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+            <tr>
+              <th class="px-4 py-3 font-semibold">Shift</th>
+              <th class="px-4 py-3 font-semibold">Code</th>
+              <th class="px-4 py-3 font-semibold">Timing</th>
+              <th class="px-4 py-3 font-semibold">Effective From</th>
+              <th class="px-4 py-3 font-semibold">Effective To</th>
+              <th class="px-4 py-3 font-semibold">Remarks</th>
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+            @for (assignment of history(); track assignment.id) {
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                <td class="px-4 py-3">
+                  <span class="font-medium text-slate-900 dark:text-slate-100">
+                    {{ assignment.shiftName }}
+                  </span>
+                  @if (assignment.isOvernight) {
+                    <span class="ml-2 rounded bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                      Overnight
+                    </span>
+                  }
+                </td>
+
+                <td class="px-4 py-3 text-slate-600 dark:text-slate-300">
+                  {{ assignment.shiftCode }}
+                </td>
+
+                <td class="px-4 py-3 whitespace-nowrap text-slate-600 dark:text-slate-300">
+                  {{ formatTime(assignment.startTime) }}
+                  –
+                  {{ formatTime(assignment.endTime) }}
+                </td>
+
+                <td class="px-4 py-3 whitespace-nowrap text-slate-600 dark:text-slate-300">
+                  {{ formatDate(assignment.effectiveFrom) }}
+                </td>
+
+                <td class="px-4 py-3 whitespace-nowrap text-slate-600 dark:text-slate-300">
+                  {{ assignment.effectiveTo
+                    ? formatDate(assignment.effectiveTo)
+                    : 'No end date' }}
+                </td>
+
+                <td class="max-w-48 truncate px-4 py-3 text-slate-600 dark:text-slate-300"
+                    [title]="assignment.remarks ?? ''">
+                  {{ assignment.remarks || '—' }}
+                </td>
+              </tr>
+            } @empty {
+                <tr>
+                    <td colspan="6" class="px-4 py-14 text-center">
+                        <p class="text-sm font-medium text-slate-700 dark:text-slate-300">No shift assignments found.</p>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Assign a shift to this employee to get started.</p>
+                    </td>
+                </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

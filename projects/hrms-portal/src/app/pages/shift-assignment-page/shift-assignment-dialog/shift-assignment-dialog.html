@@ -1,0 +1,49 @@
+<div appDialogTitle class="flex items-center justify-between">
+  <div>
+    <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Assign Shift</h2>
+    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Employee ID: {{ data.employeeId }}</p>
+  </div>
+
+  <button appButton appearance="icon" variant="text" color="neutral" type="button" aria-label="Close" [disabled]="isSaving()" (click)="close()">
+    <svg lucideIcon="x" class="size-4"></svg>
+</button>
+</div>
+
+<form [formGroup]="form" appDialogContent class="space-y-4">
+  <lib-form-field class="block">
+    <label for="shiftId" formFieldLabel>Shift</label>
+    <lib-select id="shiftId" formControlName="shiftId">
+      <lib-option [value]="0">Select shift</lib-option>
+      @for (shift of availableShifts; track shift.id) {
+        <lib-option [value]="shift.id">{{ shift.name }} ({{ shift.code }})
+          — {{ shift.startTime }} to {{ shift.endTime }}
+          {{ shift.isOvernight ? '(Overnight)' : '' }}
+        </lib-option>
+      } @empty {
+        <lib-option disabled>{{isShiftLoading() ? 'Loading shifts...' : 'No active shifts available'}}</lib-option>
+      }
+    </lib-select>
+    <p formFieldError>Please select a shift.</p>
+  </lib-form-field>
+
+  <lib-form-field class="block">
+    <label for="effectiveFrom" formFieldLabel>Effective From</label>
+    <input appInput id="effectiveFrom" type="date" formControlName="effectiveFrom" />
+    <p formFieldError>Effective date is required.</p>
+  </lib-form-field>
+
+  <lib-form-field class="block">
+    <label for="remarks" formFieldLabel>Remarks</label>
+    <textarea appInput id="remarks" rows="3" maxlength="500" formControlName="remarks" placeholder="Enter remarks (optional)"></textarea>
+    <p formFieldHint class="text-right">{{ form.controls.remarks.value.length }}/500</p>
+  </lib-form-field>
+
+  @if (error()) {
+    <p class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">{{ error() }}</p>
+  }
+</form>
+
+<div class="gap-2" appDialogActions>
+  <button appButton variant="outlined" color="neutral" type="button" [disabled]="isSaving()" (click)="close()">Cancel</button>
+  <button appButton type="button" [disabled]="form.invalid || isSaving() || isShiftLoading() || availableShifts.length === 0" loaderText="Assigning..." [loading]="isSaving()" (click)="submit()">Assign Shift</button>
+</div>

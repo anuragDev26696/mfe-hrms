@@ -23,7 +23,10 @@ export class DialogContentDirective {}
   selector: '[appDialogActions], [appdialogactions]',
   standalone: true,
   host: {
-    class: 'flex shrink-0 items-center justify-{{align}} gap-3 px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800/80',
+    class: 'flex shrink-0 items-center px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800/80',
+    '[class.justify-end]': "align === 'end'",
+    '[class.justify-start]': "align === 'start'",
+    '[class.justify-center]': "align === 'center'",
   },
 })
 export class DialogActionsDirective {
@@ -31,11 +34,11 @@ export class DialogActionsDirective {
 }
 
 @Directive({
-  selector: '[cdkDialogClose]',
+  selector: '[appDialogClose]',
   standalone: true,
 })
 export class DialogCloseDirective {
-  @Input('cdkDialogClose') dialogResult: any;
+  @Input('appDialogClose') dialogResult: any;
 
   private dialogRef = inject(DialogRef, { optional: true });
 
