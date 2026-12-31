@@ -1,4 +1,4 @@
-import { inject } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Action, State, StateContext, Store } from '@ngxs/store';
 import { catchError, finalize, switchMap, tap, throwError } from 'rxjs';
 import { LeaveCreditService, APIResponse } from 'shared-api';
@@ -11,6 +11,7 @@ import { LeaveBalanceSelectors, LeaveBalanceState } from '../leave-balance';
   name: 'leaveCredit',
   defaults: leaveCreditDefaults,
 })
+@Injectable()
 export class LeaveCreditState {
   private readonly service = inject(LeaveCreditService);
   private readonly store = inject(Store);

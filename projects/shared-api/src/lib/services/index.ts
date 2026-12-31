@@ -8,3 +8,6 @@ export * from './leave-balance.service';
 export * from './leave-credit.service';
 export * from './leave-policy.service';
 export * from './leave-type.service';
+export * from './shift.service';
+export * from './shift-assignment.service';
+export * from './shift-change-request.service';

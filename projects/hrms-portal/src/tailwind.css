@@ -46,10 +46,10 @@
 .btn:not([class^=justify]) {justify-content: center;}
 .btn:not(.btn-sm) {@apply px-3 py-1;}
 .cdk-overlay-pane {
-  display: flex;
   flex-direction: column;
-  background-color: transparent;
+  /* background-color: transparent; */
+  > * {display: content;}
 }
 .cdk-dialog-container {
-  @apply w-full bg-white dark:bg-slate-900 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden text-slate-900 dark:text-slate-100 transition-all;
+  @apply bg-white dark:bg-slate-900 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden text-slate-900 dark:text-slate-100 transition-all;
 }

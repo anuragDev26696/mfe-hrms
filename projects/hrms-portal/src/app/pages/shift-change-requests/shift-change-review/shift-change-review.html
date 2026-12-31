@@ -1,0 +1,38 @@
+<div class="flex gap-2 items-center" appDialogTitle>
+    <h2 class="text-lg font-semibold text-slate-900 dark:text-white grow">Review Request #{{ request.id }}</h2>
+    <button appButton type="button" variant="text" color="neutral" appearance="icon" aria-label="Close" [disabled]="isSaving()" appDialogClose>
+        <svg lucideIcon="x" class="size-4"></svg>
+    </button>
+</div>
+<div appDialogContent>
+    <div class="mb-4 grid grid-cols-1 gap-3 text-sm md:grid-cols-2">
+        <p>
+            <span class="text-slate-500">Employee:</span>
+            {{ request.employeeName }}
+        </p>
+    
+        <p>
+            <span class="text-slate-500">Requested shift:</span>
+            {{ request.requestedShiftName }}
+        </p>
+    
+        <p>
+            <span class="text-slate-500">Effective from:</span>
+            {{ request.effectiveFrom }}
+        </p>
+    
+        <p>
+            <span class="text-slate-500">Reason:</span>
+            {{ request.reason }}
+        </p>
+    </div>
+    <lib-form-field class="block" [formGroup]="reviewForm">
+        <label for="reviewRemarks" formFieldLabel>Review Remarks</label>
+        <textarea appInput id="reviewRemarks" formControlName="reviewRemarks" rows="3" maxlength="500" placeholder="Enter review remarks (optional)."></textarea>
+    </lib-form-field>
+</div>
+<div class="gap-2" appDialogActions>
+    <button appButton type="button" variant="outlined" color="neutral" [disabled]="isSaving()" appDialogClose>Cancel</button>
+    <button appButton type="button" color="danger" [loading]="isSaving()" [disabled]="isSaving()" (click)="reject()">Reject</button>
+    <button appButton type="button" color="success" [loading]="isSaving()" [disabled]="isSaving()" (click)="approve()">Approve</button>
+</div>

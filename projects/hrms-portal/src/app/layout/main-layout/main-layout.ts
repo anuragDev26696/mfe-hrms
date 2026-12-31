@@ -48,6 +48,10 @@ export class MainLayout {
     this.item('attendance', 'My Attendance', 'clock', '/employee/attendance'),
     this.item('attendance-requests', 'Attendance Requests', 'clipboard-list', '/employee/attendance-requests'),
     this.item('attendance-management', 'Attendance Management', 'clipboard-check', '/attendance', UserPermissions.AttendanceViewAll),
+    this.item('shifts', 'Shifts', 'clock', '/shifts', UserPermissions.ShiftView),
+    this.item('shift-assignments', 'Shift Assignments', 'calendar-clock', '/shift-assignments', UserPermissions.ShiftAssignmentView),
+    this.item('shift-roster', 'Shift Roster', 'calendar-days', '/shift-roster', UserPermissions.ShiftAssignmentView),
+    this.item('shift-change-requests', 'My Shift Change Requests', 'calendar-clock', '/employee/shift-change-requests', UserPermissions.ShiftChangeRequestViewOwn),
     {
       id: 'administration',
       label: 'Administration',
@@ -57,6 +61,7 @@ export class MainLayout {
         this.item('leave-types', 'Leave Types', 'calendar-days', '/leave-types'),
         this.item('leave-policies', 'Leave Policies', 'calendar-cog', '/leave-policies', UserPermissions.LeavePolicyManage),
         this.item('leave-balances', 'Leave Balances', 'wallet', '/leave-balances', UserPermissions.LeaveBalanceManage),
+        this.item('shift-change-requests', 'Shift Change Requests', 'clipboard-check', '/shift-change-requests', UserPermissions.ShiftChangeRequestViewAll),
       ],
     },
   ];

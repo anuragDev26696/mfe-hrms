@@ -1,0 +1,95 @@
+<div class="space-y-6 p-4">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-slate-900 dark:text-white">Shift Roster</h1>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">View employee shift assignments in a monthly calendar.</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <lib-form-field class="block">
+      <label for="rosterEmployee" formFieldLabel>Employee</label>
+      <lib-select id="rosterEmployee" [ngModel]="selectedEmployeeId()" (ngModelChange)="onEmployeeChange($event)">
+        <lib-option [value]="0">All employees</lib-option>
+        @for (employee of employeeOptions(); track employee.id) {
+          <lib-option [value]="employee.id">{{ employee.name }} ({{ employee.id }})</lib-option>
+        } @empty{
+          <lib-option disabled>{{isEmployeeLoading() ? 'Loading employees...' : 'Employee not found'}}</lib-option>
+        }
+
+      </lib-select>
+    </lib-form-field>
+
+    <lib-form-field class="block">
+      <label for="rosterShift" formFieldLabel>Shift</label>
+      <lib-select id="rosterShift" [ngModel]="selectedShiftId()" (ngModelChange)="onShiftChange($event)">
+        <lib-option [value]="0">All shifts</lib-option>
+        @for (shift of shiftOptions(); track shift.id) {
+          <lib-option [value]="shift.id">{{ shift.name }} ({{ shift.code }})</lib-option>
+        } @empty{
+            <lib-option disabled>{{isShiftLoading() ? 'Loading shifts...' : 'Shift not found'}}</lib-option>
+        }
+      </lib-select>
+    </lib-form-field>
+  </div>
+
+  <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+    <div class="flex items-center gap-2">
+      <button appButton type="button" variant="outlined" color="neutral" (click)="previousMonth()">Previous</button>
+      <button appButton type="button" variant="outlined" color="neutral" (click)="nextMonth()">Next</button>
+      <button appButton type="button" variant="tonal" color="primary" (click)="goToToday()">Today</button>
+    </div>
+    <h2 class="text-lg font-semibold text-slate-900 dark:text-white">{{ monthLabel() }}</h2>
+  </div>
+
+  @if (error()) {
+    <p class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">{{ error() }}</p>
+  }
+
+  <!-- Calendar -->
+  <div class="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
+    @if (isLoading()) {
+      <lib-progress-bar mode="indeterminate" class="py-10" />
+    }
+    <div class="grid grid-cols-7 border-b border-slate-200 dark:border-slate-700">
+      @for (day of weekDays; track day) {
+        <div class="border-r border-slate-200 px-2 py-3 text-center text-xs font-semibold text-slate-600 last:border-r-0 dark:border-slate-700 dark:text-slate-300">{{ day }}</div>
+      }
+    </div>
+    <div class="grid grid-cols-7">
+      @for (date of calendarDays(); track $index) {
+        <div class="min-h-32 border-b border-r border-slate-200 p-2 last:border-r-0 dark:border-slate-700" [class.bg-slate-50]="!date" [class.dark:bg-slate-950]="!date">
+          @if (date) {
+            <div class="mb-2 flex justify-end">
+              <span class="flex size-7 items-center justify-center rounded-full text-xs font-medium leading-none"
+                [class]="isToday(date) ? 'text-white bg-indigo-600' : 'text-slate-700 dark:text-slate-300'"
+              >{{ date.getDate() }}</span>
+            </div>
+
+            <div class="space-y-1.5">
+              @for (assignment of getAssignmentsForDay(date); track trackAssignment($index, assignment)) {
+                <div class="rounded-md border border-blue-200 bg-blue-50 px-2 py-1.5 dark:border-blue-900 dark:bg-blue-950/40" [attr.aria-label]="assignment.employeeName + ' - ' + assignment.shiftName" appTooltip>
+                  <p class="truncate text-xs font-semibold text-blue-800 dark:text-blue-200">{{ assignment.employeeName }}</p>
+                  <p class="truncate text-xs text-blue-700 dark:text-blue-300">
+                    {{ assignment.shiftCode }}
+                    ·
+                    {{ assignment.startTime.slice(0, 5) }} -
+                    {{ assignment.endTime.slice(0, 5) }}
+                  </p>
+
+                  @if (assignment.isOvernight) {
+                    <span class="text-[10px] font-medium text-blue-600 dark:text-blue-300">Overnight</span>
+                  }
+                </div>
+              } @empty {
+                <p class="pt-1 text-center text-xs text-slate-400">—</p>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <p class="text-xs text-slate-500 dark:text-slate-400">Showing active shift assignments for the selected month. Weekly off days are excluded according to each shift's configured working days.</p>
+</div>

@@ -2,7 +2,7 @@ import { NgModule, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { AppRoutingModule } from './app-routing-module';
 import { provideStore } from '@ngxs/store';
-import { AttendanceRequestState, AttendanceState, AuthState, DepartmentState, EmployeeState, LeaveBalanceState, LeaveCreditState, LeavePolicyState, LeaveState, LeaveTypeState, RoleState } from 'shared-state';
+import { AttendanceRequestState, AttendanceState, AuthState, DepartmentState, ShiftAssignmentState, EmployeeState, LeaveBalanceState, LeaveCreditState, LeavePolicyState, LeaveState, LeaveTypeState, RoleState, ShiftState, ShiftRosterState, ShiftChangeRequestState } from 'shared-state';
 import { authInterceptor, API_BASE_URL } from 'shared-auth';
 import { ButtonDirective, MenuModule, TooltipDirective } from 'shared-ui';
 import { App } from './app';
@@ -17,7 +17,7 @@ import { LucideDynamicIcon } from '@lucide/angular';
   imports: [BrowserModule, AppRoutingModule, TooltipDirective, LucideDynamicIcon, ButtonDirective, MenuModule],
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideStore([AuthState, DepartmentState, EmployeeState, RoleState, LeaveTypeState, LeavePolicyState, LeaveBalanceState, LeaveCreditState, LeaveState, AttendanceState, AttendanceRequestState,]),
+    provideStore([AuthState, DepartmentState, EmployeeState, RoleState, LeaveTypeState, LeavePolicyState, LeaveBalanceState, LeaveCreditState, LeaveState, AttendanceState, AttendanceRequestState, ShiftState, ShiftAssignmentState, ShiftRosterState, ShiftChangeRequestState]),
     provideSharedIcons(),
     provideHttpClient(withInterceptors([authInterceptor])),
     {

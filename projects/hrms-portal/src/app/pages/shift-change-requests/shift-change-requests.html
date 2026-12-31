@@ -1,0 +1,143 @@
+<div class="space-y-6 p-4">
+  <div>
+    <h1 class="text-2xl font-semibold text-slate-900 dark:text-white">Shift Change Requests</h1>
+    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Review and manage employee shift change requests.</p>
+  </div>
+
+  <section class="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <lib-form-field class="block">
+        <label for="employeeFilter" formFieldLabel>Employee</label>
+        <lib-select id="employeeFilter" [ngModel]="employeeId()" (ngModelChange)="employeeId.set(+$event)">
+          <lib-option [value]="0">All employees</lib-option>
+          @for (employee of employees()?.items ?? []; track employee.id) {
+            <lib-option [value]="employee.id">{{ employee.name }} ({{ employee.id }})</lib-option>
+          }
+        </lib-select>
+      </lib-form-field>
+
+      <lib-form-field class="block">
+        <label for="shiftFilter" formFieldLabel>Requested Shift</label>
+        <lib-select id="shiftFilter" [ngModel]="shiftId()" (ngModelChange)="shiftId.set(+$event)">
+          <lib-option [value]="0">All shifts</lib-option>
+          @for (shift of shifts()?.items ?? []; track shift.id) {
+            <lib-option [value]="shift.id">{{ shift.name }} ({{ shift.code }})</lib-option>
+          }
+        </lib-select>
+      </lib-form-field>
+
+      <lib-form-field class="block">
+        <label for="statusFilter" formFieldLabel>Status</label>
+        <lib-select id="statusFilter" [ngModel]="selectedStatus()" (ngModelChange)="selectedStatus.set(+$event)">
+          <lib-option [value]="0">All statuses</lib-option>
+          <lib-option [value]="status.Pending">Pending</lib-option>
+          <lib-option [value]="status.Approved">Approved</lib-option>
+          <lib-option [value]="status.Rejected">Rejected</lib-option>
+          <lib-option [value]="status.Cancelled">Cancelled</lib-option>
+        </lib-select>
+      </lib-form-field>
+    </div>
+
+    <div class="mt-4 flex justify-end">
+      <button appButton type="button" color="primary" (click)="search()">Search</button>
+    </div>
+  </section>
+
+  @if (error()) {
+    <p class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">{{ error() }}</p>
+  }
+
+  <section class="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
+    @if (isLoading()) {
+      <lib-progress-bar class="block py-8" mode="indeterminate" />
+    }
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+          <tr>
+            <th class="px-5 py-3">Employee</th>
+            <th class="px-5 py-3">Requested Shift</th>
+            <th class="px-5 py-3">Effective From</th>
+            <th class="px-5 py-3">Reason</th>
+            <th class="px-5 py-3">Status</th>
+            <th class="px-5 py-3 text-right">Action</th>
+          </tr>
+        </thead>
+
+        <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+          @for (request of requests(); track request.id) {
+            <tr>
+              <td class="whitespace-nowrap px-5 py-4">
+                <p class="font-medium text-slate-900 dark:text-white">
+                  {{ request.employeeName }}
+                </p>
+                <p class="text-xs text-slate-500">
+                  ID: {{ request.employeeId }}
+                </p>
+              </td>
+
+              <td class="px-5 py-4">
+                <p class="font-medium text-slate-900 dark:text-white">
+                  {{ request.requestedShiftName }}
+                </p>
+                <p class="text-xs text-slate-500">
+                  {{ request.requestedShiftCode }}
+                  · {{ request.startTime.slice(0, 5) }} -
+                  {{ request.endTime.slice(0, 5) }}
+                  {{ request.isOvernight ? '(Overnight)' : '' }}
+                </p>
+              </td>
+
+              <td class="whitespace-nowrap px-5 py-4">
+                {{ request.effectiveFrom }}
+              </td>
+
+              <td class="min-w-48 px-5 py-4">
+                {{ request.reason }}
+              </td>
+
+              <td class="px-5 py-4">
+                <span
+                  class="rounded-full px-2.5 py-1 text-xs font-medium"
+                  [class.bg-amber-100]="request.status === status.Pending"
+                  [class.text-amber-800]="request.status === status.Pending"
+                  [class.bg-green-100]="request.status === status.Approved"
+                  [class.text-green-800]="request.status === status.Approved"
+                  [class.bg-red-100]="request.status === status.Rejected"
+                  [class.text-red-800]="request.status === status.Rejected"
+                  [class.bg-slate-100]="request.status === status.Cancelled"
+                  [class.text-slate-700]="request.status === status.Cancelled"
+                >
+                  {{ statusLabel(request.status) }}
+                </span>
+              </td>
+
+              <td class="whitespace-nowrap px-5 py-4 text-right">
+                @if (request.status === status.Pending) {
+                  <button
+                    appButton
+                    type="button"
+                    variant="outlined"
+                    color="primary"
+                    size="sm"
+                    (click)="openReview(request)"
+                  >
+                    Review
+                  </button>
+                } @else {
+                  <span class="text-xs text-slate-400">Reviewed</span>
+                }
+              </td>
+            </tr>
+          } @empty {
+              <tr>
+                  <td colspan="6">
+                    <p class="p-8 text-center text-sm text-slate-500">No shift change requests found.</p>
+                  </td>
+              </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

@@ -10,3 +10,7 @@ export * from './lib/leave-credit';
 export * from './lib/leave-policy';
 export * from './lib/leave-type';
 export * from './lib/role';
+export * from './lib/shift-assignment';
+export * from './lib/shift';
+export * from './lib/shift-roster';
+export * from './lib/shift-change-request';

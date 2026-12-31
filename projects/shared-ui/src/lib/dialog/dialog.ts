@@ -28,7 +28,12 @@ export class Dialog {
       positionStrategy,
       hasBackdrop: mergedConfig.hasBackdrop,
       backdropClass: mergedConfig.backdropClass,
-      panelClass: mergedConfig.panelClass,
+      panelClass: [
+        'cdk-dialog-container',
+        ...(Array.isArray(mergedConfig.panelClass)
+          ? mergedConfig.panelClass
+          : mergedConfig.panelClass ? [mergedConfig.panelClass] : []),
+      ],
       width: mergedConfig.width,
       height: mergedConfig.height,
       minWidth: mergedConfig.minWidth,

@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { DIALOG_DATA, DialogActionsDirective, DialogCloseDirective, DialogContentDirective, DialogRef, DialogTitleDirective } from '../dialog';
+import { DIALOG_DATA,  DialogModule, DialogRef } from '../dialog';
 
 export interface ConfirmDialogData {
   title: string;
@@ -7,7 +7,7 @@ export interface ConfirmDialogData {
 }
 
 @Component({
-  imports: [DialogTitleDirective, DialogContentDirective, DialogActionsDirective, DialogCloseDirective],
+  imports: [DialogModule],
   selector: 'lib-confirm-dialog',
   styleUrl: './confirm-dialog.css',
   templateUrl: './confirm-dialog.html',
