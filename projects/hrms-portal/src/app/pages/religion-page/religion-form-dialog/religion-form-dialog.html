@@ -1,0 +1,31 @@
+<div appDialogTitle>
+  <h2>{{ religion ? 'Edit Religion' : 'Add Religion' }}</h2>
+  <p class="mt-1 text-sm font-normal text-slate-500 dark:text-slate-400">{{ religion ? 'Update religion details.' : 'Add a religion to the master list.' }}</p>
+</div>
+
+<form id="religionForm" [formGroup]="form" (ngSubmit)="submit()" class="space-y-4" appDialogContent>
+  <lib-form-field class="block">
+    <label formFieldLabel>Religion Name</label>
+    <input appInput type="text" formControlName="name" placeholder="Enter religion name" maxlength="100" />
+    <p formFieldError>{{form.controls.name.hasError('required') ? 'Religion name is required.' : 'Name must contain between 2 and 100 characters.'}}</p>
+  </lib-form-field>
+
+  @if (religion) {
+    <div class="flex items-center rounded-lg border border-slate-200 p-3 dark:border-slate-700">
+      <div class="grow">
+        <p class="text-sm font-medium text-slate-800 dark:text-slate-200">Active</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          Inactive religions cannot be selected for new employee records.
+        </p>
+      </div>
+      <lib-switch formControlName="isActive"></lib-switch>
+    </div>
+  }
+</form>
+
+<div appDialogActions class="gap-2 border-t border-slate-200 pt-4 dark:border-slate-700">
+  <button appButton type="button" color="neutral" variant="outlined" (click)="close()">Cancel</button>
+  <button appButton form="religionForm" type="submit" [disabled]="form.invalid || isSaving()" [loading]="isSaving()" loaderText="Saving...">
+    {{ religion ? 'Update Religion' : 'Create Religion' }}
+  </button>
+</div>

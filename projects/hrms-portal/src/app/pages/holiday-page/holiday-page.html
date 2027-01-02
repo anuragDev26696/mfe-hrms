@@ -1,0 +1,128 @@
+<div class="space-y-6 p-4">
+  <div class="flex flex-wrap items-center gap-4">
+    <div class="grow">
+      <h1 class="text-2xl font-semibold text-slate-900 dark:text-slate-100">Holiday Management</h1>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Manage organization holidays and holiday dates.</p>
+    </div>
+
+    <lib-form-field>
+      <!-- <label for="holidayYear" formFieldLabel>Year</label> -->
+      <lib-select id="holidayYear" aria-label="year" [value]="year()" (change)="changeYear($event)">
+      @for (item of years; track item) {
+          <lib-option [value]="item">{{ item }}</lib-option>
+      }
+      </lib-select>
+    </lib-form-field>
+    @if (canManage()) {
+      <button appButton type="button" (click)="openHolidayDialog()">
+        <svg lucideIcon="plus" class="size-4"></svg>
+        Add Holiday
+      </button>
+    }
+  </div>
+
+
+  @if (error()) {
+    <p class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">{{ error() }}</p>
+  }
+
+  <div class="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+    @if (isLoading()) {
+      <lib-progress-bar class="block p-8" />
+    }
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+          <tr>
+            <th class="px-4 py-3">Holiday</th>
+            <th class="px-4 py-3">Date</th>
+            <th class="px-4 py-3">Type</th>
+            <th class="px-4 py-3">Applicability</th>
+            <th class="px-4 py-3">Description</th>
+            <th class="px-4 py-3">Status</th>
+            @if (canManage()) {
+              <th class="px-4 py-3 text-right">Actions</th>
+            }
+          </tr>
+        </thead>
+
+        <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+          @for (holiday of holidays(); track holiday.id) {
+            <tr class="text-slate-700 dark:text-slate-300">
+              <td class="px-4 py-3 font-medium text-slate-900 dark:text-slate-100">
+                {{ holiday.name }}
+                <div class="mt-1 flex flex-wrap gap-1.5">
+                  @if (holiday.isOptional) {
+                    <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-950 dark:text-amber-300">Optional</span>
+                  }
+
+                  @if (holiday.isHalfDay) {
+                    <span class="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-950 dark:text-blue-300">Half Day</span>
+                  }
+                </div>
+              </td>
+
+              <td class="whitespace-nowrap px-4 py-3">
+                {{ formatDate(holiday.date) }}
+              </td>
+
+              <td class="whitespace-nowrap px-4 py-3">
+                {{ getHolidayType(holiday.holidayType) }}
+              </td>
+
+              <td class="px-4 py-3">
+                @if (holiday.holidayType === 2) {
+                  @if (holiday.religions.length) {
+                    <div class="flex flex-wrap gap-1.5">
+                      @for (religion of holiday.religions; track religion.id) {
+                        <span class="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-medium text-violet-700 dark:bg-violet-950 dark:text-violet-300">{{ religion.name }}</span>
+                      }
+                    </div>
+                  } @else {
+                    <span class="text-slate-400">No religions</span>
+                  }
+                } @else {
+                  <span class="text-slate-500 dark:text-slate-400">All employees</span>
+                }
+
+                @if (holiday.isHalfDay) {
+                  <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ getHalfDayType(holiday.halfDayType) }}</p>
+                }
+              </td>
+
+              <td class="px-4 py-3">
+                {{ holiday.description || '-' }}
+              </td>
+
+              <td class="px-4 py-3">
+                <span class="rounded-full px-2.5 py-1 text-xs font-medium"
+                  [class.bg-green-100]="holiday.isActive"
+                  [class.text-green-700]="holiday.isActive"
+                  [class.bg-slate-100]="!holiday.isActive"
+                  [class.text-slate-600]="!holiday.isActive"
+                >
+                  {{ holiday.isActive ? 'Active' : 'Inactive' }}
+                </span>
+              </td>
+
+              @if (canManage()) {
+                <td class="px-4 py-3">
+                  <div class="flex justify-end gap-2">
+                    <button appButton type="button" variant="text" color="primary" size="xs" (click)="openHolidayDialog(holiday)">Edit</button>
+                    <button appButton type="button" variant="text" color="danger" size="xs" (click)="deleteHoliday(holiday)">Delete</button>
+                  </div>
+                </td>
+              }
+            </tr>
+          } @empty {
+            <tr>
+              <td [attr.colspan]="canManage() ? 7 : 6">
+                <p class="p-8 text-center text-sm text-slate-500 dark:text-slate-400">No holidays found for {{ year() }}.</p>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

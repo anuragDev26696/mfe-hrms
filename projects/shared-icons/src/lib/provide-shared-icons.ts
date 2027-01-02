@@ -51,6 +51,7 @@ import {
   LucideClipboardCheck,
   LucideCalendarClock,
   LucideChartNoAxesCombined,
+  LucideCalendarCheck,
 } from '@lucide/angular';
 
 export function provideSharedIcons() {
@@ -104,6 +105,7 @@ export function provideSharedIcons() {
     LucideClipboardList,
     LucideClipboardCheck,
     LucideCalendarClock,
+    LucideCalendarCheck,
     LucideChartNoAxesCombined,
   );
 }

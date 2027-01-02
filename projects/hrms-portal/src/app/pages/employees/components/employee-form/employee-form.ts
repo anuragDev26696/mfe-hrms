@@ -1,9 +1,9 @@
 import { Component, computed, effect, input, output, inject } from '@angular/core';
-import { AbstractControl, FormArray, FormBuilder, FormGroup, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormGroup, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { Store } from '@ngxs/store';
 
-import { DepartmentSelectors, RoleSelectors } from 'shared-state';
-import { Department, EmployeeCreateRequest, EmployeeResponse } from 'shared-api';
+import { DepartmentSelectors, ReligionActions, ReligionSelectors, RoleSelectors } from 'shared-state';
+import { Department, EmployeeCreateRequest, EmployeeResponse, ReligionResponse } from 'shared-api';
 import { ButtonDirective, Checkbox, FormFieldModule, SelectModule } from 'shared-ui';
 
 @Component({
@@ -27,6 +27,11 @@ export class EmployeeForm {
   });
   readonly departments = computed(() => this.store.selectSignal(DepartmentSelectors.departments)()?.items?.filter(d => d.isActive && !d.isDeleted) ?? []);
   readonly topLevelDepartments = computed(() => this.departments().filter(department => !department.parentDepartmentId));
+  readonly isReligionLoading = this.store.selectSignal(ReligionSelectors.isLoading);
+  readonly religions = computed(() => {
+    const allList = this.store.selectSignal<ReligionResponse[]>(ReligionSelectors.religions);
+    return allList().filter(r => r.isActive);
+  });
 
   private readonly primaryDepartmentValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
     const departments = control.getRawValue();
@@ -47,6 +52,7 @@ export class EmployeeForm {
 
     designation: [''],
     gender: this.fb.control<'Male' | 'Female' | 'Other' | null>(null),
+    religionId: this.fb.control<number | null>(null),
     dateOfBirth: this.fb.control<string | null>(null),
     joiningDate: this.fb.control<string | null>(null),
     employeeId: [''],
@@ -71,6 +77,7 @@ export class EmployeeForm {
   });
 
   constructor() {
+    this.store.dispatch(new ReligionActions.Load(false)).subscribe();
     effect(() => {
       const employee = this.employee();
 
@@ -170,18 +177,10 @@ export class EmployeeForm {
 
   private patchEmployee(employee: EmployeeResponse): void {
     this.form.patchValue({
-      name: employee.name,
-      email: employee.email,
-      mobile: employee.mobile,
-      primaryRoleId: employee.primaryRoleId,
+      ...employee,
       roleIds: employee.roles.map(role => role.id),
       designation: employee.designation ?? '',
-      gender: employee.gender,
-      dateOfBirth: employee.dateOfBirth,
-      joiningDate: employee.joiningDate,
       employeeId: employee.employeeId ?? '',
-      resignationDate: employee.resignationDate,
-      isActive: employee.isActive,
     });
 
     this.departmentControls.clear();
@@ -206,6 +205,7 @@ export class EmployeeForm {
       roleIds: [],
       designation: '',
       gender: null,
+      religionId: null,
       dateOfBirth: null,
       joiningDate: null,
       employeeId: '',

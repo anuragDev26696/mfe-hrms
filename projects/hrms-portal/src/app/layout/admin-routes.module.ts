@@ -65,6 +65,24 @@ const adminRoutes: Routes = [
         data: {permissions: [UserPermissions.RoleUpdate]}
     },
     {
+        path: 'religions',
+        title: 'Religion Master - HRMS',
+        loadComponent: () => import('../pages/religion-page/religion-page').then(m => m.ReligionPage),
+        canActivate: [permissionGuard],
+        data: {
+            permissions: [UserPermissions.HolidayManage],
+        },
+    },
+    {
+        path: 'holidays',
+        title: 'Holiday Management - HRMS',
+        loadComponent: () => import('../pages/holiday-page/holiday-page').then(m => m.HolidayPage),
+        canActivate: [permissionGuard],
+        data: {
+            permissions: [UserPermissions.HolidayManage],
+        },
+    },
+    {
         path: 'leave-types',
         title: 'Leave Types',
         loadChildren: () => import('../pages/leave-types-page/leaveTypes-routing.module').then(lt => lt.LeaveTypeRouteModule),
