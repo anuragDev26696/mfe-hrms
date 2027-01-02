@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Action, State, StateContext } from '@ngxs/store';
-import { APIResponse, Attendance, AttendanceService, PagedData } from 'shared-api';
+import { APIResponse, Attendance, AttendanceDashboard, AttendanceMonthlySummary, AttendanceReportItem, AttendanceService, PagedData } from 'shared-api';
 import { catchError, finalize, Observable, tap, throwError } from 'rxjs';
 import { AttendanceActions } from './attendance.actions';
 import { AttendanceStateModel, attendanceStateDefaults } from './attendance.state-model';
@@ -120,6 +120,90 @@ export class AttendanceState {
       catchError((error: unknown) => this.handleError(ctx, error)),
       finalize(() => ctx.patchState({ isSaving: false })),
       tap(() => ctx.dispatch(new AttendanceActions.Search(ctx.getState().filter))),
+    );
+  }
+
+  @Action(AttendanceActions.GetDashboard)
+  getDashboard(
+    ctx: StateContext<AttendanceStateModel>,
+    action: AttendanceActions.GetDashboard,
+  ): Observable<APIResponse<AttendanceDashboard>> {
+    ctx.patchState({
+      dashboardDate: action.date,
+      isDashboardLoading: true,
+      error: null,
+    });
+
+    return this.attendanceService.getDashboard(action.date).pipe(
+      tap((response) => {
+        this.ensureSuccess(response);
+
+        if (!response.data) {
+          throw new Error('Attendance dashboard response was empty.');
+        }
+
+        ctx.patchState({
+          dashboard: response.data,
+        });
+      }),
+      catchError((error: unknown) => this.handleError(ctx, error)),
+      finalize(() => ctx.patchState({ isDashboardLoading: false })),
+    );
+  }
+
+  @Action(AttendanceActions.GetReport)
+  getReport(
+    ctx: StateContext<AttendanceStateModel>,
+    action: AttendanceActions.GetReport,
+  ): Observable<APIResponse<PagedData<AttendanceReportItem>>> {
+    ctx.patchState({
+      reportFilter: action.payload,
+      isReportLoading: true,
+      error: null,
+    });
+
+    return this.attendanceService.getReport(action.payload).pipe(
+      tap((response) => {
+        this.ensureSuccess(response);
+
+        if (!response.data) {
+          throw new Error('Attendance report response was empty.');
+        }
+
+        ctx.patchState({
+          report: response.data,
+        });
+      }),
+      catchError((error: unknown) => this.handleError(ctx, error)),
+      finalize(() => ctx.patchState({ isReportLoading: false })),
+    );
+  }
+
+  @Action(AttendanceActions.GetMonthlySummary)
+  getMonthlySummary(
+    ctx: StateContext<AttendanceStateModel>,
+    action: AttendanceActions.GetMonthlySummary,
+  ): Observable<APIResponse<PagedData<AttendanceMonthlySummary>>> {
+    ctx.patchState({
+      monthlySummaryFilter: action.payload,
+      isMonthlySummaryLoading: true,
+      error: null,
+    });
+
+    return this.attendanceService.getMonthlySummary(action.payload).pipe(
+      tap((response) => {
+        this.ensureSuccess(response);
+
+        if (!response.data) {
+          throw new Error('Attendance monthly summary response was empty.');
+        }
+
+        ctx.patchState({
+          monthlySummary: response.data,
+        });
+      }),
+      catchError((error: unknown) => this.handleError(ctx, error)),
+      finalize(() => ctx.patchState({ isMonthlySummaryLoading: false })),
     );
   }
 

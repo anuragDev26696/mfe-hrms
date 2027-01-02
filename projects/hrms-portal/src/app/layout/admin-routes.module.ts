@@ -87,6 +87,16 @@ const adminRoutes: Routes = [
         data: { permissions: [UserPermissions.AttendanceViewAll]},
     },
     {
+        path: 'attendance-reports',
+        title: 'Attendance Reports - HRMS',
+        loadComponent: () => import('../pages/attendance/attendance-report/attendance-report').then(m => m.AttendanceReport),
+        canActivate: [permissionGuard],
+        data: {
+            permissions: [UserPermissions.AttendanceViewAll],
+        },
+    },
+
+    {
         path: 'shifts',
         title: 'Shift Management - HRMS',
         loadComponent: () => import('../pages/shift-page/shift-page').then((m) => m.ShiftPage),

@@ -1,0 +1,364 @@
+<div class="space-y-6 p-4">
+  <div>
+    <h1 class="text-2xl font-semibold text-slate-900 dark:text-white">Attendance Reports</h1>
+    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Monitor attendance, review daily records and analyse monthly attendance.</p>
+  </div>
+
+  <!-- Tabs -->
+  <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3 dark:border-slate-700">
+    <button appButton type="button" [variant]="activeTab() === 'dashboard' ? 'filled' : 'text'" [color]="activeTab() === 'dashboard' ? 'primary' : 'neutral'" (click)="setTab('dashboard')">Dashboard</button>
+    <button appButton type="button" [variant]="activeTab() === 'report' ? 'filled' : 'text'" [color]="activeTab() === 'report' ? 'primary' : 'neutral'" (click)="setTab('report')">Detailed Report</button>
+    <button appButton type="button" [variant]="activeTab() === 'monthly' ? 'filled' : 'text'" [color]="activeTab() === 'monthly' ? 'primary' : 'neutral'" (click)="setTab('monthly')">Monthly Summary</button>
+  </div>
+
+  @if (error()) {
+    <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
+      {{ error() }}
+    </div>
+  }
+
+  <!-- Dashboard -->
+  @if (activeTab() === 'dashboard') {
+    <section class="space-y-4">
+      <div class="flex flex-wrap items-end gap-3 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+        <lib-form-field class="w-full sm:w-56">
+          <label for="attendanceDashboardDate" formFieldLabel>Attendance Date appInput </label>
+          <input appInput id="attendanceDashboardDate" type="date" class="w-full" [value]="dashboardDateValue" (change)="dashboardDateValue = $any($event.target).value" />
+        </lib-form-field>
+
+        <button appButton type="button" color="primary" (click)="loadDashboard()" [disabled]="isDashboardLoading()">Load Dashboard</button>
+      </div>
+
+      @if (isDashboardLoading()) {
+        <div class="rounded-lg border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
+          Loading attendance dashboard...
+        </div>
+      } @else if (dashboard(); as data) {
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div class="metric-card">
+            <p class="metric-label">Total Employees</p>
+            <p class="metric-value">{{ data.totalEmployees }}</p>
+          </div>
+
+          <div class="metric-card">
+            <p class="metric-label">Present</p>
+            <p class="metric-value text-emerald-600">{{ data.present }}</p>
+          </div>
+
+          <div class="metric-card">
+            <p class="metric-label">Absent</p>
+            <p class="metric-value text-red-600">{{ data.absent }}</p>
+          </div>
+
+          <div class="metric-card">
+            <p class="metric-label">Late Arrivals</p>
+            <p class="metric-value text-amber-600">{{ data.late }}</p>
+          </div>
+
+          <div class="metric-card">
+            <p class="metric-label">Half Day</p>
+            <p class="metric-value">{{ data.halfDay }}</p>
+          </div>
+
+          <div class="metric-card">
+            <p class="metric-label">On Leave</p>
+            <p class="metric-value">{{ data.onLeave }}</p>
+          </div>
+
+          <div class="metric-card">
+            <p class="metric-label">Holiday</p>
+            <p class="metric-value">{{ data.holiday }}</p>
+          </div>
+
+          <div class="metric-card">
+            <p class="metric-label">Weekly Off</p>
+            <p class="metric-value">{{ data.weeklyOff }}</p>
+          </div>
+
+          <div class="metric-card sm:col-span-2 xl:col-span-4">
+            <p class="metric-label">Currently Checked In</p>
+            <p class="metric-value text-blue-600">{{ data.currentlyCheckedIn }}</p>
+          </div>
+        </div>
+
+        <div class="attendance-charts-grid mt-6 grid grid-cols-1 gap-4 xl:grid-cols-2">
+            <!-- Attendance Distribution -->
+            <div class="attendance-chart-card min-w-0 rounded-xl border border-gray-200 bg-white p-5">
+              <div class="attendance-chart-header mb-3">
+                <h3 class="text-base font-semibold">Attendance Distribution</h3>
+                <p class="mt-1 text-sm text-gray-500">Employee attendance status breakdown</p>
+              </div>
+
+              <apx-chart
+                [series]="attendanceDistributionSeries()"
+                [chart]="attendanceDistributionChart"
+                [labels]="attendanceDistributionLabels"
+                [legend]="attendanceDistributionLegend"
+                [dataLabels]="attendanceDistributionDataLabels"
+                [plotOptions]="attendanceDistributionPlotOptions">
+              </apx-chart>
+            </div>
+
+            <!-- Attendance Overview -->
+            <div class="attendance-chart-card min-w-0 rounded-xl border border-gray-200 bg-white p-5">
+              <div class="attendance-chart-header mb-3">
+                <h3 class="text-base font-semibold">Attendance Overview</h3>
+                <p class="mt-1 text-sm text-gray-500">Present, absent and late employees</p>
+              </div>
+
+              <apx-chart
+                [series]="attendanceOverviewSeries()"
+                [chart]="attendanceOverviewChart"
+                [xaxis]="attendanceOverviewXAxis"
+                [yaxis]="attendanceOverviewYAxis"
+                [plotOptions]="attendanceOverviewPlotOptions"
+                [dataLabels]="attendanceOverviewDataLabels"
+                [legend]="attendanceOverviewLegend">
+              </apx-chart>
+            </div>
+
+            <!-- Currently Checked In -->
+            <div class="attendance-chart-card min-w-0 rounded-xl border border-gray-200 bg-white p-5">
+              <div class="attendance-chart-header mb-3">
+                <h3 class="text-base font-semibold">Currently Checked In</h3>
+                <p class="mt-1 text-sm text-gray-500">Percentage of employees currently checked in</p>
+              </div>
+
+              <apx-chart
+                [series]="currentlyCheckedInSeries()"
+                [chart]="currentlyCheckedInChart"
+                [plotOptions]="currentlyCheckedInPlotOptions"
+                [labels]="currentlyCheckedInLabels">
+              </apx-chart>
+
+              <div class="attendance-chart-footer">
+                <strong>{{ data.currentlyCheckedIn }}</strong>
+                <span>out of {{ data.totalEmployees }} employees</span>
+              </div>
+            </div>
+        </div>
+
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          Dashboard date: {{ data.date | date:'dd MMM yyyy' }}
+        </p>
+      } @else {
+        <p class="rounded-lg border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">No dashboard data available for the selected date.</p>
+      }
+    </section>
+  }
+
+  <!-- Detailed Report -->
+  @if (activeTab() === 'report') {
+    <section class="space-y-4">
+      <div class="grid grid-cols-1 gap-4 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-2 xl:grid-cols-4 dark:border-slate-700 dark:bg-slate-900">
+        <lib-form-field>
+          <label for="reportFromDate" formFieldLabel>From Date</label>
+          <input appInput id="reportFromDate" type="date" class="w-full" [value]="reportFilters.fromDate ?? ''" (change)="reportFilters.fromDate = $any($event.target).value || null" />
+        </lib-form-field>
+
+        <lib-form-field>
+          <label for="reportToDate" formFieldLabel>To Date</label>
+          <input appInput appInput id="reportToDate" type="date" class="w-full" [value]="reportFilters.toDate ?? ''" (change)="reportFilters.toDate = $any($event.target).value || null" />
+        </lib-form-field>
+
+        <lib-form-field>
+          <label for="reportEmployeeId" formFieldLabel>Employee ID</label>
+          <input appInput id="reportEmployeeId" type="number" min="1" placeholder="All employees" [value]="reportFilters.employeeId ?? ''" (input)="reportFilters.employeeId = $any($event.target).value ? +$any($event.target).value : null" />
+        </lib-form-field>
+
+        <lib-form-field>
+          <label for="reportStatus" formFieldLabel>Status</label>
+          <lib-select appInput id="reportStatus" [value]="reportFilters.status ?? ''" (change)="reportFilters.status = $any($event.target).value === '' ? null : +$any($event.target).value">
+            <lib-option value="">All statuses</lib-option>
+            @for (status of attendanceStatuses; track status.value) {
+              <lib-option [value]="status.value">{{ status.label }}</lib-option>
+            }
+          </lib-select>
+        </lib-form-field>
+
+        <lib-form-field>
+          <label for="reportLate" formFieldLabel>Late Arrival</label>
+          <lib-select appInput id="reportLate" [value]="reportFilters.isLate == null ? '' : reportFilters.isLate.toString()" (selectionChange)="reportFilters.isLate = $event === '' ? null : $event === 'true'">
+            <lib-option value="">All</lib-option>
+            <lib-option value="true">Late</lib-option>
+            <lib-option value="false">On Time</lib-option>
+          </lib-select>
+        </lib-form-field>
+
+        <div class="flex flex-wrap items-end gap-2 xl:col-span-3">
+          <button appButton type="button" color="primary" (click)="searchReport()" [disabled]="isReportLoading()">Search</button>
+          <button appButton type="button" color="neutral" variant="outlined" (click)="clearReportFilters()" [disabled]="isReportLoading()">Clear</button>
+        </div>
+      </div>
+
+      <div class="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
+        @if (isReportLoading()) {
+          <div class="p-8 text-center text-sm text-slate-500 dark:text-slate-400">Loading attendance report...</div>
+        } @else {
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-275 text-left text-sm">
+              <thead class="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                <tr>
+                  <th class="px-4 py-3">Date</th>
+                  <th class="px-4 py-3">Employee</th>
+                  <th class="px-4 py-3">Department</th>
+                  <th class="px-4 py-3">Shift</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3">First Check-in</th>
+                  <th class="px-4 py-3">Last Check-out</th>
+                  <th class="px-4 py-3">Worked</th>
+                  <th class="px-4 py-3">Break</th>
+                  <th class="px-4 py-3">Late</th>
+                </tr>
+              </thead>
+
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                @for (item of report().items; track item.attendanceId) {
+                  <tr class="text-slate-700 dark:text-slate-300">
+                    <td class="whitespace-nowrap px-4 py-3">{{ item.attendanceDate | date:'dd MMM yyyy' }}</td>
+                    <td class="px-4 py-3">
+                      <p class="font-medium text-slate-900 dark:text-white">{{ item.employeeName }}</p>
+                      <p class="text-xs text-slate-500">{{ item.employeeCode || ('ID: ' + item.employeeId) }}</p>
+                    </td>
+                    <td class="px-4 py-3">{{ item.departmentName || '-' }}</td>
+                    <td class="px-4 py-3">{{ item.shiftName || '-' }}</td>
+                    <td class="px-4 py-3">
+                      <span class="status-badge" [class]="getStatusClass(item.status)">
+                        {{ getStatusLabel(item.status) }}
+                      </span>
+                    </td>
+                    <td class="whitespace-nowrap px-4 py-3">{{ item.firstCheckInAt ? (item.firstCheckInAt | date:'hh:mm a') : '-' }}</td>
+                    <td class="whitespace-nowrap px-4 py-3">{{ item.lastCheckOutAt ? (item.lastCheckOutAt | date:'hh:mm a') : '-' }}</td>
+                    <td class="whitespace-nowrap px-4 py-3">{{ formatMinutes(item.workedMinutes) }}</td>
+                    <td class="whitespace-nowrap px-4 py-3">{{ formatMinutes(item.breakMinutes) }}</td>
+                    <td class="whitespace-nowrap px-4 py-3">
+                      @if (item.isLate) {
+                        <span class="font-medium text-amber-600">{{ item.lateMinutes }} min</span>
+                      } @else {
+                        <span>-</span>
+                      }
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="10" class="px-4 py-10 text-center text-slate-500 dark:text-slate-400">
+                      No attendance records found.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 dark:border-slate-700">
+            <p class="text-sm text-slate-500 dark:text-slate-400">Total records: {{ report().totalRecords }}</p>
+
+            <div class="flex items-center gap-2">
+              <button appButton type="button" color="neutral" variant="outlined" [disabled]="report().pageNumber <= 1" (click)="changeReportPage(report().pageNumber - 1)">Previous</button>
+
+              <span class="text-sm text-slate-600 dark:text-slate-300">
+                {{ report().pageNumber }} / {{ report().totalPages || 1 }}
+              </span>
+
+              <button appButton type="button" color="neutral" variant="outlined" [disabled]="report().pageNumber >= report().totalPages" (click)="changeReportPage(report().pageNumber + 1)">Next</button>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- Monthly Summary -->
+  @if (activeTab() === 'monthly') {
+    <section class="space-y-4">
+      <div class="grid grid-cols-1 gap-4 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-3 dark:border-slate-700 dark:bg-slate-900">
+        <lib-form-field>
+          <label for="summaryYear" formFieldLabel>Year</label>
+          <input appInput id="summaryYear" type="number" min="1900" max="2100" class="w-full" [value]="monthlyFilters.year" (input)="monthlyFilters.year = +$any($event.target).value" />
+        </lib-form-field>
+
+        <lib-form-field>
+          <label for="summaryMonth" formFieldLabel>Month</label>
+          <lib-select appInput id="summaryMonth" [value]="monthlyFilters.month" (selectionChange)="monthlyFilters.month = $any($event)">
+            <lib-option [value]="1">January</lib-option>
+            <lib-option [value]="2">February</lib-option>
+            <lib-option [value]="3">March</lib-option>
+            <lib-option [value]="4">April</lib-option>
+            <lib-option [value]="5">May</lib-option>
+            <lib-option [value]="6">June</lib-option>
+            <lib-option [value]="7">July</lib-option>
+            <lib-option [value]="8">August</lib-option>
+            <lib-option [value]="9">September</lib-option>
+            <lib-option [value]="10">October</lib-option>
+            <lib-option [value]="11">November</lib-option>
+            <lib-option [value]="12">December</lib-option>
+          </lib-select>
+        </lib-form-field>
+
+        <lib-form-field>
+          <label for="summaryEmployeeId" formFieldLabel>Employee ID (Optional)</label>
+          <input appInput id="summaryEmployeeId" type="number" min="1" class="w-full" placeholder="All employees" [value]="monthlyFilters.employeeId ?? ''" (input)="monthlyFilters.employeeId = $any($event.target).value ? +$any($event.target).value : null"/>
+        </lib-form-field>
+
+        <div class="sm:col-span-3">
+          <button appButton type="button" color="primary" (click)="searchMonthlySummary()" [disabled]="isMonthlySummaryLoading()">Generate Summary</button>
+        </div>
+      </div>
+
+      <div class="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
+        @if (isMonthlySummaryLoading()) {
+            <lib-progress-bar class="p-8 block" mode="indeterminate" />
+        } @else {
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-262 text-left text-sm">
+              <thead class="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                <tr>
+                  <th class="px-4 py-3">Employee</th>
+                  <th class="px-4 py-3">Working Days</th>
+                  <th class="px-4 py-3">Present</th>
+                  <th class="px-4 py-3">Absent</th>
+                  <th class="px-4 py-3">On Leave</th>
+                  <th class="px-4 py-3">Holidays</th>
+                  <th class="px-4 py-3">Weekly Offs</th>
+                  <th class="px-4 py-3">Late Days</th>
+                  <th class="px-4 py-3">Total Worked</th>
+                  <th class="px-4 py-3">Average Worked</th>
+                </tr>
+              </thead>
+
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                @for (item of monthlySummary().items; track item.employeeId) {
+                  <tr class="text-slate-700 dark:text-slate-300">
+                    <td class="px-4 py-3">
+                      <p class="font-medium text-slate-900 dark:text-white">{{ item.employeeName }}</p>
+                      <p class="text-xs text-slate-500">{{ item.employeeCode || ('ID: ' + item.employeeId) }}</p>
+                    </td>
+                    <td class="px-4 py-3">{{ item.workingDays }}</td>
+                    <td class="px-4 py-3 text-emerald-600">{{ item.presentDays }}</td>
+                    <td class="px-4 py-3 text-red-600">{{ item.absentDays }}</td>
+                    <td class="px-4 py-3">{{ item.onLeaveDays }}</td>
+                    <td class="px-4 py-3">{{ item.holidays }}</td>
+                    <td class="px-4 py-3">{{ item.weeklyOffs }}</td>
+                    <td class="px-4 py-3 text-amber-600">{{ item.lateDays }}</td>
+                    <td class="whitespace-nowrap px-4 py-3">{{ formatMinutes(item.totalWorkedMinutes) }}</td>
+                    <td class="whitespace-nowrap px-4 py-3">{{ formatMinutes(item.averageWorkedMinutes) }}</td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="10" class="px-4 py-10 text-center text-slate-500 dark:text-slate-400">
+                      No monthly summary data found.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="border-t border-slate-200 px-4 py-3 text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
+            Total employees: {{ monthlySummary().totalRecords }}
+          </div>
+        }
+      </div>
+    </section>
+  }
+</div>

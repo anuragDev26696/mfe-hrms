@@ -82,3 +82,66 @@ export type AttendanceSearchRequest = Partial<APIFilter & {
   toDate: string | null;
   status: AttendanceStatus | null;
 }>
+
+export interface AttendanceDashboard {
+  date: string;
+  totalEmployees: number;
+  present: number;
+  absent: number;
+  late: number;
+  halfDay: number;
+  onLeave: number;
+  holiday: number;
+  weeklyOff: number;
+  currentlyCheckedIn: number;
+}
+
+export type AttendanceReportSearchRequest = Partial<APIFilter & {
+  fromDate: string | null;
+  toDate: string | null;
+  employeeId: number | null;
+  departmentId: number | null;
+  status: AttendanceStatus | null;
+  isLate: boolean | null;
+}>
+
+export interface AttendanceReportItem {
+  attendanceId: number;
+  employeeId: number;
+  employeeName: string;
+  employeeCode: string | null;
+  departmentName: string | null;
+  shiftName: string | null;
+  attendanceDate: string;
+  status: AttendanceStatus;
+  firstCheckInAt: string | null;
+  lastCheckOutAt: string | null;
+  workedMinutes: number;
+  breakMinutes: number;
+  isLate: boolean;
+  lateMinutes: number;
+  isCurrentlyCheckedIn: boolean;
+}
+
+export interface AttendanceMonthlySummarySearchRequest {
+  year: number;
+  month: number;
+  employeeId?: number | null;
+}
+
+export interface AttendanceMonthlySummary {
+  employeeId: number;
+  employeeName: string;
+  employeeCode: string | null;
+  year: number;
+  month: number;
+  workingDays: number;
+  presentDays: number;
+  absentDays: number;
+  onLeaveDays: number;
+  holidays: number;
+  weeklyOffs: number;
+  lateDays: number;
+  totalWorkedMinutes: number;
+  averageWorkedMinutes: number;
+}
