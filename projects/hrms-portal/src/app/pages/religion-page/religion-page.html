@@ -1,0 +1,86 @@
+<section class="space-y-6 p-4">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-gray-900 dark:text-white">Religion Master</h1>
+      <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Manage religions available for employee and holiday records.</p>
+    </div>
+
+    @if (canManage()) {
+      <button appButton color="primary" (click)="openReligionDialog()">
+        <svg lucideIcon="plus" class="size-4"></svg>
+        Add Religion
+      </button>
+    }
+  </div>
+
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <p class="text-sm text-gray-500 dark:text-gray-400">{{ religions().length }} religion(s) found</p>
+
+    <button appButton variant="outlined" color="neutral" size="sm" [disabled]="isLoading()" (click)="toggleInactive()">
+      {{ includeInactive() ? 'Hide Inactive' : 'Show Inactive' }}
+    </button>
+  </div>
+
+  @if (error()) {
+    <p class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">{{ error() }}</p>
+  }
+
+  <div class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-slate-900">
+    @if (isLoading()) {
+      <lib-progress-bar class="block p-6" mode="indeterminate" />
+    }
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-gray-50 text-xs uppercase text-gray-500 dark:bg-slate-800 dark:text-gray-400">
+          <tr>
+            <th class="px-6 py-4">Religion</th>
+            <th class="px-6 py-4">Status</th>
+            @if (canManage()) {
+              <th class="px-6 py-4 text-right">Actions</th>
+            }
+          </tr>
+        </thead>
+
+        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+          @for (religion of religions(); track religion.id) {
+            <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/60">
+              <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                {{ religion.name }}
+              </td>
+
+              <td class="px-6 py-4">
+                <span
+                  class="rounded-full px-2.5 py-1 text-xs font-medium"
+                  [class.bg-green-100]="religion.isActive"
+                  [class.text-green-700]="religion.isActive"
+                  [class.bg-gray-100]="!religion.isActive"
+                  [class.text-gray-600]="!religion.isActive"
+                >
+                  {{ religion.isActive ? 'Active' : 'Inactive' }}
+                </span>
+              </td>
+
+              @if (canManage()) {
+                <td class="px-6 py-4">
+                  <div class="flex justify-end gap-2">
+                    <button appButton variant="outlined" size="sm" [disabled]="isSaving()" (click)="openReligionDialog(religion)">Edit</button>
+                    <button appButton variant="outlined" color="neutral" size="sm" [disabled]="isSaving()" (click)="updateStatus(religion)">
+                      {{ religion.isActive ? 'Deactivate' : 'Activate' }}
+                    </button>
+                  </div>
+                </td>
+              }
+            </tr>
+          } @empty {
+            <tr>
+                <td class="p-8 text-center" [attr.colspan]="3">
+                    <p class="font-medium text-gray-900 dark:text-white">No religions found</p>
+                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Add a religion to get started.</p>
+                </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

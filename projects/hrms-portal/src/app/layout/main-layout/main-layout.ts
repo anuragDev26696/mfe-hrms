@@ -59,6 +59,8 @@ export class MainLayout {
       icon: 'settings',
       children: [
         this.item('roles', 'Roles & Permissions', 'shield-check', '/roles', UserPermissions.RoleView),
+        this.item('religions', 'Religion Master', 'users-round', '/religions', UserPermissions.HolidayManage),
+        this.item('holidays', 'Holiday Management', 'calendar-check', '/holidays', UserPermissions.HolidayManage),
         this.item('leave-types', 'Leave Types', 'calendar-days', '/leave-types'),
         this.item('leave-policies', 'Leave Policies', 'calendar-cog', '/leave-policies', UserPermissions.LeavePolicyManage),
         this.item('leave-balances', 'Leave Balances', 'wallet', '/leave-balances', UserPermissions.LeaveBalanceManage),

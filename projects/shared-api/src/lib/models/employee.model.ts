@@ -1,4 +1,4 @@
-import { APIFilter } from "./api.model";
+import { APIFilter } from './api.model';
 
 export type EmployeeGender = 'Male' | 'Female' | 'Other';
 
@@ -30,6 +30,7 @@ export interface EmployeeCreateRequest {
   designation: string | null;
   departments: EmployeeDepartmentRequest[];
   gender: EmployeeGender | null;
+  religionId: number | null;
   dateOfBirth: string | null;
   joiningDate: string | null;
   employeeId: string | null;
@@ -37,9 +38,10 @@ export interface EmployeeCreateRequest {
   isActive: boolean;
 }
 
-export interface EmployeeResponse extends Omit<EmployeeCreateRequest, 'departments'|'roleIds'> {
+export interface EmployeeResponse extends Omit<EmployeeCreateRequest, 'departments' | 'roleIds'> {
   id: number;
   primaryRoleName: string;
+  religionName: string | null;
   roles: EmployeeRoleResponse[];
   departments: EmployeeDepartmentResponse[];
   createdAt: string;
@@ -54,7 +56,7 @@ export type EmployeeSearchRequest = Partial<APIFilter & {
   gender?: EmployeeGender | null;
   employeeId?: string | null;
   isDeleted?: boolean | null;
-}>
+}>;
 
 export interface EmployeeSearchItem {
   employee: EmployeeResponse;

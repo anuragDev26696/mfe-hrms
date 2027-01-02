@@ -32,6 +32,20 @@
       </lib-form-field>
 
       <lib-form-field>
+        <label formFieldLabel>Religion</label>
+        <lib-select formControlName="religionId" placeholder="Select religion">
+          <lib-option [value]="null">Not specified</lib-option>
+          @for (religion of religions(); track religion.id) {
+            <lib-option [value]="religion.id">{{ religion.name }}</lib-option>
+          } @empty {
+            <lib-option disabled>
+              {{isReligionLoading() ? 'Loading religions...' : 'No religion found.'}}
+            </lib-option>
+          }
+        </lib-select>
+      </lib-form-field>
+
+      <lib-form-field>
         <label formFieldLabel>Date of Birth</label>
         <input appInput type="date" formControlName="dateOfBirth" />
       </lib-form-field>

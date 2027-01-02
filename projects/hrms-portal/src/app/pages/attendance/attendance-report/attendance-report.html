@@ -307,57 +307,54 @@
 
       <div class="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
         @if (isMonthlySummaryLoading()) {
-            <lib-progress-bar class="p-8 block" mode="indeterminate" />
-        } @else {
-          <div class="overflow-x-auto">
-            <table class="w-full min-w-262 text-left text-sm">
-              <thead class="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-                <tr>
-                  <th class="px-4 py-3">Employee</th>
-                  <th class="px-4 py-3">Working Days</th>
-                  <th class="px-4 py-3">Present</th>
-                  <th class="px-4 py-3">Absent</th>
-                  <th class="px-4 py-3">On Leave</th>
-                  <th class="px-4 py-3">Holidays</th>
-                  <th class="px-4 py-3">Weekly Offs</th>
-                  <th class="px-4 py-3">Late Days</th>
-                  <th class="px-4 py-3">Total Worked</th>
-                  <th class="px-4 py-3">Average Worked</th>
-                </tr>
-              </thead>
-
-              <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
-                @for (item of monthlySummary().items; track item.employeeId) {
-                  <tr class="text-slate-700 dark:text-slate-300">
-                    <td class="px-4 py-3">
-                      <p class="font-medium text-slate-900 dark:text-white">{{ item.employeeName }}</p>
-                      <p class="text-xs text-slate-500">{{ item.employeeCode || ('ID: ' + item.employeeId) }}</p>
-                    </td>
-                    <td class="px-4 py-3">{{ item.workingDays }}</td>
-                    <td class="px-4 py-3 text-emerald-600">{{ item.presentDays }}</td>
-                    <td class="px-4 py-3 text-red-600">{{ item.absentDays }}</td>
-                    <td class="px-4 py-3">{{ item.onLeaveDays }}</td>
-                    <td class="px-4 py-3">{{ item.holidays }}</td>
-                    <td class="px-4 py-3">{{ item.weeklyOffs }}</td>
-                    <td class="px-4 py-3 text-amber-600">{{ item.lateDays }}</td>
-                    <td class="whitespace-nowrap px-4 py-3">{{ formatMinutes(item.totalWorkedMinutes) }}</td>
-                    <td class="whitespace-nowrap px-4 py-3">{{ formatMinutes(item.averageWorkedMinutes) }}</td>
-                  </tr>
-                } @empty {
-                  <tr>
-                    <td colspan="10" class="px-4 py-10 text-center text-slate-500 dark:text-slate-400">
-                      No monthly summary data found.
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-
-          <div class="border-t border-slate-200 px-4 py-3 text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
-            Total employees: {{ monthlySummary().totalRecords }}
-          </div>
+          <lib-progress-bar class="p-8 block" mode="indeterminate" />
         }
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-262 text-left text-sm">
+            <thead class="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+              <tr>
+                <th class="px-4 py-3">Employee</th>
+                <th class="px-4 py-3">Working Days</th>
+                <th class="px-4 py-3">Present</th>
+                <th class="px-4 py-3">Absent</th>
+                <th class="px-4 py-3">On Leave</th>
+                <th class="px-4 py-3">Holidays</th>
+                <th class="px-4 py-3">Weekly Offs</th>
+                <th class="px-4 py-3">Late Days</th>
+                <th class="px-4 py-3">Total Worked</th>
+                <th class="px-4 py-3">Average Worked</th>
+              </tr>
+            </thead>
+
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+              @for (item of monthlySummary().items; track item.employeeId) {
+                <tr class="text-slate-700 dark:text-slate-300">
+                  <td class="px-4 py-3">
+                    <p class="font-medium text-slate-900 dark:text-white">{{ item.employeeName }}</p>
+                    <p class="text-xs text-slate-500">{{ item.employeeCode || ('ID: ' + item.employeeId) }}</p>
+                  </td>
+                  <td class="px-4 py-3">{{ formatDays(item.workingDays) }}</td>
+                  <td class="px-4 py-3 text-emerald-600">{{ formatDays(item.presentDays) }}</td>
+                  <td class="px-4 py-3 text-red-600">{{ formatDays(item.absentDays) }}</td>
+                  <td class="px-4 py-3">{{ formatDays(item.onLeaveDays) }}</td>
+                  <td class="px-4 py-3">{{ formatDays(item.holidays) }}</td>
+                  <td class="px-4 py-3">{{ item.weeklyOffs }}</td>
+                  <td class="px-4 py-3 text-amber-600">{{ item.lateDays }}</td>
+                  <td class="whitespace-nowrap px-4 py-3">{{ formatMinutes(item.totalWorkedMinutes) }}</td>
+                  <td class="whitespace-nowrap px-4 py-3">{{ formatMinutes(item.averageWorkedMinutes) }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="10" class="px-4 py-10 text-center text-slate-500 dark:text-slate-400">
+                    No monthly summary data found.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <p class="border-t border-slate-200 px-4 py-3 text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">Total employees: {{ monthlySummary().totalRecords }}</p>
       </div>
     </section>
   }

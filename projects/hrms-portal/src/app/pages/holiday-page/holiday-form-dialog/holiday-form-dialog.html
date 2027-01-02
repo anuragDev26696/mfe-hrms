@@ -1,0 +1,90 @@
+<div appDialogTitle>
+  <h2>{{ holiday ? 'Edit Holiday' : 'Add Holiday' }}</h2>
+  <p class="mt-1 text-sm font-normal text-slate-500 dark:text-slate-400">{{ holiday ? 'Update holiday details.' : 'Add a holiday to the calendar.' }}</p>
+</div>
+<form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4" appDialogContent>
+  <lib-form-field class="block">
+    <label formFieldLabel>Holiday Name</label>
+    <input id="nameCtrl" appInput type="text" formControlName="name" placeholder="Enter holiday name"/>
+    <p formFieldError>Enter a name between 2 and 150 characters.</p>
+  </lib-form-field>
+
+  <lib-form-field class="block">
+    <label formFieldLabel>Holiday Date</label>
+    <input id="dateCtrl" appInput type="date" formControlName="date" />
+    <p formFieldError>Holiday date is required.</p>
+  </lib-form-field>
+
+  <lib-form-field class="block">
+    <label formFieldLabel>Holiday Type</label>
+    <lib-select formControlName="holidayType" (selectionChange)="onHolidayTypeChange()">
+      <lib-option [value]="HolidayType.National">National</lib-option>
+      <lib-option [value]="HolidayType.Religious">Religious</lib-option>
+      <lib-option [value]="HolidayType.Festival">Festival</lib-option>
+      <lib-option [value]="HolidayType.Company">Company</lib-option>
+      <lib-option [value]="HolidayType.Other">Other</lib-option>
+    </lib-select>
+  </lib-form-field>
+
+  @if (form.controls.holidayType.value === HolidayType.Religious) {
+    <lib-form-field class="block">
+      <label formFieldLabel>Applicable Religions</label>
+      <lib-select [multiple]="true" formControlName="religionIds">
+        @for (religion of religions(); track religion.id) {
+          <lib-option [value]="religion.id">{{ religion.name }}</lib-option>
+        }
+      </lib-select>
+
+      <p formFieldHint>Select one or more religions applicable to this holiday.</p>
+      @if (form.controls.religionIds.touched && form.controls.religionIds.value.length === 0) {
+        <p formFieldError>Select at least one religion.</p>
+      }
+    </lib-form-field>
+  }
+
+  <div class="flex items-center rounded-lg border border-slate-200 p-3 dark:border-slate-700">
+    <div class="grow">
+      <p class="text-sm font-medium text-slate-800 dark:text-slate-200">Optional Holiday</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Employees can choose whether to avail this holiday.</p>
+    </div>
+    <lib-switch formControlName="isOptional"></lib-switch>
+  </div>
+
+  <div class="flex items-center rounded-lg border border-slate-200 p-3 dark:border-slate-700">
+    <div class="grow">
+      <p class="text-sm font-medium text-slate-800 dark:text-slate-200">Half Day</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Mark this holiday as a first-half or second-half holiday.</p>
+    </div>
+    <lib-switch formControlName="isHalfDay" (change)="onHalfDayChange()"></lib-switch>
+  </div>
+
+  @if (form.controls.isHalfDay.value) {
+    <lib-form-field class="block">
+      <label formFieldLabel>Half Day Period</label>
+      <lib-select appInput formControlName="halfDayType">
+        <lib-option [value]="HalfDayType.FirstHalf">First Half</lib-option>
+        <lib-option [value]="HalfDayType.SecondHalf">Second Half</lib-option>
+      </lib-select>
+      <p class="text-xs text-red-500">Select half-day period.</p>
+    </lib-form-field>
+  }
+
+  <lib-form-field class="block">
+    <label formFieldLabel>Description</label>
+    <textarea appInput id="desriptionCtrl" rows="3" formControlName="description" placeholder="Optional description"></textarea>
+  </lib-form-field>
+
+  <div class="flex items-center rounded-lg border border-slate-200 p-3 dark:border-slate-700">
+    <div class="grow">
+        <p class="text-sm font-medium text-slate-800 dark:text-slate-200">Active</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Include this holiday in attendance calculations.</p>
+    </div>
+    <lib-switch formControlName="isActive"></lib-switch>
+  </div>
+</form>
+<div appDialogActions class="gap-2 border-t border-slate-200 pt-4 dark:border-slate-700">
+  <button appButton type="button" color="neutral" variant="outlined" (click)="close()">Cancel</button>
+  <button appButton form="holidayForm" type="submit" [disabled]="form.invalid || isSaving()" [loading]="isSaving()" loaderText="Saving...">
+    {{ holiday ? 'Update Holiday' : 'Create Holiday' }}
+  </button>
+</div>
