@@ -25,6 +25,7 @@
     "@lucide/angular": "^1.96.0",
     "@ngxs/store": "^22.0.0",
     "@tailwindcss/postcss": "^4.3.5",
+    "ng-apexcharts": "^3.2.0",
     "postcss": "^8.5.34",
     "rxjs": "~7.8.0",
     "tailwindcss": "^4.3.5",

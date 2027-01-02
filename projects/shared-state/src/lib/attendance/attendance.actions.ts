@@ -1,4 +1,4 @@
-import { AttendanceCheckInRequest, AttendanceCheckOutRequest, AttendanceManualMarkRequest, AttendanceSearchRequest } from 'shared-api';
+import { AttendanceCheckInRequest, AttendanceCheckOutRequest, AttendanceManualMarkRequest, AttendanceMonthlySummarySearchRequest, AttendanceReportSearchRequest, AttendanceSearchRequest } from 'shared-api';
 
 export namespace AttendanceActions {
   export class GetToday {
@@ -23,6 +23,21 @@ export namespace AttendanceActions {
   export class MarkAttendance {
     static readonly type = '[Attendance] Mark Attendance';
     constructor(public payload: AttendanceManualMarkRequest) {}
+  }
+
+  export class GetDashboard {
+    static readonly type = '[Attendance] Get Dashboard';
+    constructor(public date: string) {}
+  }
+
+  export class GetReport {
+    static readonly type = '[Attendance] Get Report';
+    constructor(public payload: AttendanceReportSearchRequest) {}
+  }
+
+  export class GetMonthlySummary {
+    static readonly type = '[Attendance] Get Monthly Summary';
+    constructor(public payload: AttendanceMonthlySummarySearchRequest) {}
   }
 
   export class ClearSelected {

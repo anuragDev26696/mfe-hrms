@@ -1,7 +1,7 @@
 import { Selector } from '@ngxs/store';
 import { AttendanceStateModel } from './attendance.state-model';
 import { AttendanceState } from './attendance.state';
-import { Attendance, AttendanceSearchRequest, PagedData } from 'shared-api';
+import { Attendance, AttendanceDashboard, AttendanceMonthlySummary, AttendanceMonthlySummarySearchRequest, AttendanceReportItem, AttendanceReportSearchRequest, AttendanceSearchRequest, PagedData } from 'shared-api';
 
 export class AttendanceSelectors {
   @Selector([AttendanceState])
@@ -42,5 +42,50 @@ export class AttendanceSelectors {
   @Selector([AttendanceState])
   static error(state: AttendanceStateModel): string | null {
     return state.error;
+  }
+
+  @Selector([AttendanceState])
+  static dashboard(state: AttendanceStateModel): AttendanceDashboard | null {
+    return state.dashboard;
+  }
+
+  @Selector([AttendanceState])
+  static dashboardDate(state: AttendanceStateModel): string | null {
+    return state.dashboardDate;
+  }
+
+  @Selector([AttendanceState])
+  static isDashboardLoading(state: AttendanceStateModel): boolean {
+    return state.isDashboardLoading;
+  }
+
+  @Selector([AttendanceState])
+  static report(state: AttendanceStateModel): PagedData<AttendanceReportItem> {
+    return state.report;
+  }
+
+  @Selector([AttendanceState])
+  static reportFilter(state: AttendanceStateModel): AttendanceReportSearchRequest {
+    return state.reportFilter;
+  }
+
+  @Selector([AttendanceState])
+  static isReportLoading(state: AttendanceStateModel): boolean {
+    return state.isReportLoading;
+  }
+
+  @Selector([AttendanceState])
+  static monthlySummary(state: AttendanceStateModel): PagedData<AttendanceMonthlySummary> {
+    return state.monthlySummary;
+  }
+
+  @Selector([AttendanceState])
+  static monthlySummaryFilter(state: AttendanceStateModel): AttendanceMonthlySummarySearchRequest {
+    return state.monthlySummaryFilter;
+  }
+
+  @Selector([AttendanceState])
+  static isMonthlySummaryLoading(state: AttendanceStateModel): boolean {
+    return state.isMonthlySummaryLoading;
   }
 }

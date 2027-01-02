@@ -46,6 +46,7 @@ export class MainLayout {
     this.item('departments', 'Departments', 'building-2', '/departments', UserPermissions.DepartmentView),
     this.item('leaves', 'My Leaves', 'calendar-days', '/employee/leaves'),
     this.item('attendance', 'My Attendance', 'clock', '/employee/attendance'),
+    this.item('attendance-reports', 'Attendance Reports', 'chart-no-axes-combined', '/attendance-reports', UserPermissions.AttendanceViewAll),
     this.item('attendance-requests', 'Attendance Requests', 'clipboard-list', '/employee/attendance-requests'),
     this.item('attendance-management', 'Attendance Management', 'clipboard-check', '/attendance', UserPermissions.AttendanceViewAll),
     this.item('shifts', 'Shifts', 'clock', '/shifts', UserPermissions.ShiftView),
